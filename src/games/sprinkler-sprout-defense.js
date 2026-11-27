@@ -6,6 +6,8 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS, ZTK_TEXT_ON_FILL, ZTK_DUAL_CUES } from '../palette.js';
+
 const PENTATONIC_SCALE = [
   261.63, // C4
   293.66, // D4
@@ -39,39 +41,46 @@ const NUMBER_WORDS = [
 const STAGE1_WATER_COLOR = {
   id: 'blue',
   label: 'BLUE',
-  hex: '#0284c7',
-  lightHex: '#7dd3fc',
-  dropletHex: '#0ea5e9',
-  dropletHighlightHex: '#bae6fd'
+  hex: ZTK_PALETTE.SKY_BLUE,
+  lightHex: ZTK_TINTS.SKY_BLUE,
+  dropletHex: ZTK_PALETTE.SKY_BLUE,
+  dropletHighlightHex: ZTK_TINTS.SKY_BLUE,
+  textOnFill: ZTK_TEXT_ON_FILL.SKY_BLUE
 };
 
 const STAGE2_COLORS = [
   {
     id: 'red',
     label: 'RED',
-    hex: '#dc2626',
-    lightHex: '#fecaca',
-    dropletHex: '#ef4444',
-    dropletHighlightHex: '#fecaca'
+    hex: ZTK_PALETTE.BARN_RED,
+    lightHex: ZTK_TINTS.BARN_RED,
+    dropletHex: ZTK_PALETTE.BARN_RED,
+    dropletHighlightHex: ZTK_TINTS.BARN_RED,
+    textOnFill: ZTK_TEXT_ON_FILL.BARN_RED
   },
   {
     id: 'yellow',
     label: 'YELLOW',
-    hex: '#eab308',
-    lightHex: '#fef08a',
-    dropletHex: '#facc15',
-    dropletHighlightHex: '#fef9c3'
+    hex: ZTK_PALETTE.SUN_YELLOW,
+    lightHex: ZTK_TINTS.SUN_YELLOW,
+    dropletHex: ZTK_PALETTE.SUN_YELLOW,
+    dropletHighlightHex: ZTK_TINTS.SUN_YELLOW,
+    textOnFill: ZTK_TEXT_ON_FILL.SUN_YELLOW
   },
   {
     id: 'purple',
     label: 'PURPLE',
-    hex: '#7c3aed',
-    lightHex: '#ddd6fe',
-    dropletHex: '#8b5cf6',
-    dropletHighlightHex: '#ede9fe'
+    hex: ZTK_PALETTE.PLUM_PURPLE,
+    lightHex: ZTK_TINTS.PLUM_PURPLE,
+    dropletHex: ZTK_PALETTE.PLUM_PURPLE,
+    dropletHighlightHex: ZTK_TINTS.PLUM_PURPLE,
+    textOnFill: ZTK_TEXT_ON_FILL.PLUM_PURPLE
   }
 ];
 
+/**
+ * Sprinkler sprout-watering mini-game with ZTK_PALETTE tokens and Stage 2 ZTK_DUAL_CUES emblems.
+ */
 export default class SprinklerSproutDefenseGame {
   constructor() {
     this.container = null;
@@ -291,7 +300,7 @@ export default class SprinklerSproutDefenseGame {
   _buildThirstyCloudSvg() {
     return (
       '<path d="M0 -24 Q-12 -42 -2 -44 Q4 -34 0 -24" fill="#22c55e" stroke="#0f172a" stroke-width="3"/>' +
-      '<path d="M0 -24 Q12 -42 2 -44 Q-4 -34 0 -24" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>' +
+      '<path d="M0 -24 Q12 -42 2 -44 Q-4 -34 0 -24" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +
       '<circle cx="-22" cy="4" r="20" fill="#cbd5e1" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="22" cy="4" r="20" fill="#cbd5e1" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="0" cy="-8" r="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/>' +
@@ -314,7 +323,9 @@ export default class SprinklerSproutDefenseGame {
       '<circle cx="0" cy="-34" r="13" fill="' +
       colorObj.hex +
       '" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<circle cx="0" cy="-32" r="5" fill="#fef08a"/>' +
+      '<g transform="translate(0, -33)">' +
+      ZTK_DUAL_CUES.renderEmblem(colorObj.id, colorObj.textOnFill, 0.72) +
+      '</g>' +
       '<circle cx="-22" cy="4" r="20" fill="' +
       colorObj.lightHex +
       '" stroke="#0f172a" stroke-width="4"/>' +
@@ -329,15 +340,15 @@ export default class SprinklerSproutDefenseGame {
   }
 
   _buildBloomedSunflowerSvg(petalColorHex) {
-    const pColor = petalColorHex || '#facc15';
+    const pColor = petalColorHex || ZTK_PALETTE.SUN_YELLOW;
     return (
-      '<path d="M-34 8 A34 34 0 0 1 34 8" fill="none" stroke="#ef4444" stroke-width="5"/>' +
-      '<path d="M-29 8 A29 29 0 0 1 29 8" fill="none" stroke="#facc15" stroke-width="5"/>' +
-      '<path d="M-24 8 A24 24 0 0 1 24 8" fill="none" stroke="#22c55e" stroke-width="5"/>' +
+      '<path d="M-34 8 A34 34 0 0 1 34 8" fill="none" stroke="' + ZTK_PALETTE.BARN_RED + '" stroke-width="5"/>' +
+      '<path d="M-29 8 A29 29 0 0 1 29 8" fill="none" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="5"/>' +
+      '<path d="M-24 8 A24 24 0 0 1 24 8" fill="none" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="5"/>' +
       '<circle cx="-20" cy="10" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>' +
       '<circle cx="20" cy="10" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>' +
       '<circle cx="0" cy="4" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<line x1="0" y1="-6" x2="0" y2="-28" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="0" y1="-6" x2="0" y2="-28" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="6" stroke-linecap="round"/>' +
       '<circle cx="-14" cy="-32" r="10" fill="' +
       pColor +
       '" stroke="#0f172a" stroke-width="3"/>' +
@@ -350,8 +361,8 @@ export default class SprinklerSproutDefenseGame {
       '<circle cx="0" cy="-18" r="10" fill="' +
       pColor +
       '" stroke="#0f172a" stroke-width="3"/>' +
-      '<circle cx="0" cy="-32" r="11" fill="#78350f" stroke="#0f172a" stroke-width="3"/>' +
-      '<circle cx="0" cy="-32" r="5" fill="#fde047"/>'
+      '<circle cx="0" cy="-32" r="11" fill="' + ZTK_PALETTE.SOIL_BROWN + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="0" cy="-32" r="5" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>'
     );
   }
 
@@ -359,7 +370,7 @@ export default class SprinklerSproutDefenseGame {
     return (
       '<ellipse cx="-10" cy="-18" rx="12" ry="8" transform="rotate(-20 -10 -18)" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>' +
       '<ellipse cx="10" cy="-18" rx="12" ry="8" transform="rotate(20 10 -18)" fill="#e0f1fe" stroke="#0f172a" stroke-width="3"/>' +
-      '<ellipse cx="0" cy="0" rx="26" ry="18" fill="#facc15" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="0" cy="0" rx="26" ry="18" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
       '<path d="M-8 -16 V16 M6 -16 V16" stroke="#0f172a" stroke-width="6"/>' +
       '<circle cx="15" cy="-3" r="3.5" fill="#0f172a"/>' +
       '<path d="M12 6 Q16 10 20 6" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>'
@@ -398,17 +409,22 @@ export default class SprinklerSproutDefenseGame {
       '" height="14" rx="7" fill="' +
       palette.lightHex +
       '"/>' +
+      '<g transform="translate(' +
+      cx +
+      ', 26)">' +
+      ZTK_DUAL_CUES.renderEmblem(palette.id, palette.textOnFill, 0.95) +
+      '</g>' +
       '<rect x="8" y="' +
       (h - 18) +
       '" width="' +
       (w - 16) +
-      '" height="12" rx="5" fill="#16a34a" stroke="#0f172a" stroke-width="3.5"/>' +
+      '" height="12" rx="5" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3.5"/>' +
       '<circle cx="28" cy="' +
       (h - 2) +
       '" r="14" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="28" cy="' +
       (h - 2) +
-      '" r="6" fill="#facc15"/>' +
+      '" r="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
       '<circle cx="' +
       (w - 28) +
       '" cy="' +
@@ -418,7 +434,7 @@ export default class SprinklerSproutDefenseGame {
       (w - 28) +
       '" cy="' +
       (h - 2) +
-      '" r="6" fill="#facc15"/>'
+      '" r="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>'
     );
   }
 
@@ -488,7 +504,7 @@ export default class SprinklerSproutDefenseGame {
       '      <path d="M194 495 A306 266 0 0 1 806 495" fill="none" stroke="#3b82f6" stroke-width="18" opacity="0.45"/>' +
       '    </g>' +
       '    <rect x="-500" y="495" width="2000" height="350" fill="#22c55e" stroke="#0f172a" stroke-width="5"/>' +
-      '    <line x1="-460" y1="518" x2="1460" y2="518" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>' +
+      '    <line x1="-460" y1="518" x2="1460" y2="518" stroke="' + ZTK_PALETTE.GREEN_UI + '" stroke-width="6" stroke-linecap="round"/>' +
       '    <g id="ssd-droplets-layer"></g>' +
       '    <g id="ssd-targets-layer"></g>' +
       '    <g id="ssd-particles-layer"></g>' +
@@ -514,7 +530,10 @@ export default class SprinklerSproutDefenseGame {
         promptLabel.innerHTML =
           'Water <span class="ssd-swatch" style="background:' +
           this.targetColorObj.hex +
-          ';"></span> ' +
+          '; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;">' +
+          '<svg viewBox="-12 -12 24 24" width="18" height="18">' +
+          ZTK_DUAL_CUES.renderEmblem(this.targetColorObj.id, this.targetColorObj.textOnFill, 0.85) +
+          '</svg></span> ' +
           this.targetColorObj.label +
           ' Clouds!';
       }
@@ -723,7 +742,7 @@ export default class SprinklerSproutDefenseGame {
       this.wateredCount += 1;
 
       const petalHex =
-        target.colorObj && target.colorObj.hex ? target.colorObj.hex : '#facc15';
+        target.colorObj && target.colorObj.hex ? target.colorObj.hex : ZTK_PALETTE.SUN_YELLOW;
       if (target.el) {
         target.el.innerHTML = this._buildBloomedSunflowerSvg(petalHex);
       }

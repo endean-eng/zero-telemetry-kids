@@ -5,6 +5,8 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS } from '../palette.js';
+
 const SHAPES = [
   {
     id: 'circle',
@@ -41,12 +43,12 @@ const SHAPES = [
 ];
 
 const COLORS = [
-  { id: 'red', name: 'Red', hex: '#dc2626' },
-  { id: 'green', name: 'Green', hex: '#16a34a' },
-  { id: 'yellow', name: 'Yellow', hex: '#f59e0b' },
-  { id: 'blue', name: 'Blue', hex: '#2563eb' },
-  { id: 'purple', name: 'Purple', hex: '#7c3aed' },
-  { id: 'orange', name: 'Orange', hex: '#ea580c' }
+  { id: 'red', name: 'Red', hex: ZTK_PALETTE.BARN_RED },
+  { id: 'green', name: 'Green', hex: ZTK_PALETTE.TRACTOR_GREEN },
+  { id: 'yellow', name: 'Yellow', hex: ZTK_PALETTE.SUN_YELLOW },
+  { id: 'blue', name: 'Blue', hex: ZTK_PALETTE.SKY_BLUE },
+  { id: 'purple', name: 'Purple', hex: ZTK_PALETTE.PLUM_PURPLE },
+  { id: 'orange', name: 'Orange', hex: ZTK_PALETTE.PUMPKIN_ORANGE }
 ];
 
 function shuffle(arr) {
@@ -58,6 +60,9 @@ function shuffle(arr) {
   return copy;
 }
 
+/**
+ * Montessori sensorial shape-and-color barn sorting mini-game using ZTK_PALETTE tokens.
+ */
 export default class BarnShapeSortGame {
   constructor() {
     this.container = null;
@@ -120,7 +125,7 @@ export default class BarnShapeSortGame {
           '" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>' +
           '<path d="M100 14 L8 86 M100 14 L192 86" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>' +
           '<rect x="38" y="80" width="124" height="118" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="5"/>' +
-          '<circle cx="100" cy="52" r="14" fill="#fef08a" stroke="#0f172a" stroke-width="4"/>' +
+          '<circle cx="100" cy="52" r="14" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
           '</svg>' +
           '<div class="bss-drop-zone" data-target-key="' +
           item.key +
@@ -176,7 +181,7 @@ export default class BarnShapeSortGame {
       '.bss-level-btn {' +
       '  min-height: 84px; padding: 10px 20px; border-radius: 999px;' +
       '  background: ' +
-      (this.level === 1 ? '#fef08a' : '#ddd6fe') +
+      (this.level === 1 ? ZTK_TINTS.SUN_YELLOW : ZTK_TINTS.PLUM_PURPLE) +
       '; border: 4px solid #0f172a; box-shadow: 0 6px 0 #0f172a;' +
       '  font-size: 1.1rem; font-weight: 800; color: #0f172a; cursor: pointer;' +
       '}' +

@@ -1,10 +1,10 @@
 /**
  * @file sw.js
- * @description Hardened Service Worker (v15) for Zero-Telemetry Kids.
+ * @description Hardened Service Worker (v16) for Zero-Telemetry Kids.
  *              Enforces 100% offline cache-first execution in production while preventing zero-byte cache poisoning.
  */
 
-const CACHE_NAME = 'zero-telemetry-kids-v15';
+const CACHE_NAME = 'zero-telemetry-kids-v16';
 
 const PRECACHE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './src/app.js',
   './src/install-helper.js',
+  './src/palette.js',
   './src/registry.js',
   './src/games/barn-shape-sort.js',
   './src/games/tractor-harvest-count.js',

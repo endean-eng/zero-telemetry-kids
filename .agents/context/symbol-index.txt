@@ -18,11 +18,11 @@
 
 ## src/games/barn-shape-sort.js
 - `function shuffle(arr)` -> No docstring summary
-- `export default class BarnShapeSortGame` -> No docstring summary
+- `export default class BarnShapeSortGame` -> Montessori sensorial shape-and-color barn sorting mini-game using ZTK_PALETTE tokens.
 - `const speakPrompt = () =>` -> No docstring summary
 
 ## src/games/hay-bale-bounce.js
-- `export default class HayBaleBounceGame` -> No docstring summary
+- `export default class HayBaleBounceGame` -> Cooperative barn-loft crop-bouncing paddle mini-game using ZTK_PALETTE tokens.
 - `const movePaddleToClientX = (clientX) =>` -> No docstring summary
 - `const onPointerDown = (e) =>` -> No docstring summary
 - `const onPointerMove = (e) =>` -> No docstring summary
@@ -31,16 +31,16 @@
 - `const onKeyUp = (e) =>` -> No docstring summary
 
 ## src/games/pasture-fence-hopper.js
-- `export default class PastureFenceHopperGame` -> No docstring summary
+- `export default class PastureFenceHopperGame` -> One-tap sheep fence-jumping mini-game with ZTK_PALETTE foregrounds and Open Biome skies.
 - `const handleStageTap = (e) =>` -> No docstring summary
 - `const handleKeyDown = (e) =>` -> No docstring summary
 
 ## src/games/phonics-bubble-pop.js
 - `function shuffle(arr)` -> No docstring summary
-- `export default class PhonicsBubblePopGame` -> No docstring summary
+- `export default class PhonicsBubblePopGame` -> Montessori language phonics bubble-popping mini-game using ZTK_PALETTE tokens.
 
 ## src/games/sprinkler-sprout-defense.js
-- `export default class SprinklerSproutDefenseGame` -> No docstring summary
+- `export default class SprinklerSproutDefenseGame` -> Sprinkler sprout-watering mini-game with ZTK_PALETTE tokens and Stage 2 ZTK_DUAL_CUES emblems.
 - `const shuffleRow = (arr) =>` -> No docstring summary
 - `const moveCartToClientX = (clientX) =>` -> No docstring summary
 - `const onPointerDown = (e) =>` -> No docstring summary
@@ -51,10 +51,10 @@
 
 ## src/games/tractor-harvest-count.js
 - `function shuffle(arr)` -> No docstring summary
-- `export default class TractorHarvestCountGame` -> No docstring summary
+- `export default class TractorHarvestCountGame` -> Montessori numeracy tractor-wagon harvest counting mini-game using ZTK_PALETTE tokens.
 
 ## src/games/tractor-hill-hauler.js
-- `export default class TractorHillHaulerGame` -> No docstring summary
+- `export default class TractorHillHaulerGame` -> Dual-pedal Newtonian tractor hill-hauling mini-game with ZTK_PALETTE and Class 1 dual-coded pedals.
 - `const releaseGas = (e) =>` -> No docstring summary
 - `const releaseLeft = (e) =>` -> No docstring summary
 - `const onKeyDown = (e) =>` -> No docstring summary
@@ -62,6 +62,9 @@
 
 ## src/install-helper.js
 - `export function initInstallHelper(bannerEl)` -> No docstring summary
+
+## src/palette.js
+- `export function renderDualCueEmblem(colorId, strokeColor, scale)` -> Renders a centered 24x24-origin (-12..12) inline SVG emblem for "Never Hue Alone" dual-coding.
 
 ## sw.js
 - `async function cacheNetworkResponse(request, networkResponse)` -> Validates that a network HTTP 200 response contains a non-empty payload before storing it in CacheStorage.

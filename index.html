@@ -10,20 +10,44 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kids Commons" />
   <title>Zero-Telemetry Kids - Offline Preschool Commons</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23facc15' stroke='%230f172a' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2324cc78'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23fde02e' stroke='%230f172a' stroke-width='4'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg-sky: #f0f9ff;
-      --bg-card: #ffffff;
-      --ink-primary: #0f172a;
-      --ink-muted: #475569;
-      --barn-red: #dc2626;
-      --tractor-green: #16a34a;
-      --sun-amber: #f59e0b;
-      --sky-blue: #2563eb;
-      --plum-purple: #7c3aed;
-      --border-soft: #cbd5e1;
+      --ztk-ink: #0f172a;
+      --ztk-ink-muted: #475569;
+      --ztk-bg-sky: #f0f9ff;
+      --ztk-surface: #ffffff;
+      --ztk-border: #cbd5e1;
+      --ztk-soil: #78350f;
+      --ztk-yellow: #fde02e;
+      --ztk-green: #24cc78;
+      --ztk-orange: #e66608;
+      --ztk-blue: #0b74ba;
+      --ztk-red: #a51826;
+      --ztk-purple: #4e1877;
+      --ztk-yellow-tint: #fef9c3;
+      --ztk-green-tint: #dcfce7;
+      --ztk-orange-tint: #ffedd5;
+      --ztk-blue-tint: #dbeafe;
+      --ztk-red-tint: #fee2e2;
+      --ztk-purple-tint: #f3e8ff;
+      --ztk-link: var(--ztk-blue);
+      --ztk-green-ui: #15803d;
+      --ztk-green-text: #14532d;
+      --ztk-amber-text: #92400e;
+      --ztk-blue-text: #1e40af;
+      --bg-sky: var(--ztk-bg-sky);
+      --bg-card: var(--ztk-surface);
+      --ink-primary: var(--ztk-ink);
+      --ink-muted: var(--ztk-ink-muted);
+      --border-soft: var(--ztk-border);
+      --barn-red: var(--ztk-red);
+      --tractor-green: var(--ztk-green);
+      --sun-amber: var(--ztk-yellow);
+      --sky-blue: var(--ztk-blue);
+      --plum-purple: var(--ztk-purple);
+      --pumpkin-orange: var(--ztk-orange);
     }
 
     * {
@@ -74,8 +98,8 @@
     }
 
     .install-btn {
-      background: var(--tractor-green);
-      color: #ffffff;
+      background: var(--ztk-green);
+      color: var(--ztk-ink);
       border: none;
       border-radius: 8px;
       padding: 8px 16px;
@@ -231,6 +255,10 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     }
 
+    .hold-ring-progress {
+      stroke: var(--ztk-green);
+    }
+
     .game-card.hero-card {
       min-height: 215px;
       padding: 28px 18px 18px 18px;
@@ -267,9 +295,9 @@
     }
 
     .fav-toggle-btn.is-fav {
-      background: #fee2e2;
-      border-color: #dc2626;
-      color: #dc2626;
+      background: var(--ztk-red-tint);
+      border-color: var(--ztk-red);
+      color: var(--ztk-red);
     }
 
     .fav-toggle-btn:active {
@@ -292,9 +320,9 @@
     }
 
     .slot-badge.fav-slot {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #f59e0b;
+      background: var(--ztk-yellow-tint);
+      color: var(--ztk-amber-text);
+      border-color: var(--ztk-yellow);
     }
 
     .game-card-icon {
@@ -604,14 +632,14 @@
       <div class="parent-gate-corner left" id="gate-left" title="Hold top corner for 2s to exit">
         <svg class="gate-ring" viewBox="0 0 64 64">
           <circle cx="32" cy="32" r="24" fill="#1e293b" opacity="0.6" />
-          <circle id="gate-progress-left" cx="32" cy="32" r="24" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 32 32)" />
+          <circle id="gate-progress-left" cx="32" cy="32" r="24" fill="none" stroke="#fde02e" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 32 32)" />
           <path d="M24 26 V22 A8 8 0 0 1 40 22 V26 M20 26 H44 V44 H20 Z" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
         </svg>
       </div>
       <div class="parent-gate-corner right" id="gate-right" title="Hold top corner for 2s to exit">
         <svg class="gate-ring" viewBox="0 0 64 64">
           <circle cx="32" cy="32" r="24" fill="#1e293b" opacity="0.6" />
-          <circle id="gate-progress-right" cx="32" cy="32" r="24" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 32 32)" />
+          <circle id="gate-progress-right" cx="32" cy="32" r="24" fill="none" stroke="#fde02e" stroke-width="5" stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 32 32)" />
           <path d="M24 26 V22 A8 8 0 0 1 40 22 V26 M20 26 H44 V44 H20 Z" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
         </svg>
       </div>

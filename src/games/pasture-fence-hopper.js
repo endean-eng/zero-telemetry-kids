@@ -4,6 +4,8 @@
  *              100% pure ASCII source with Unicode escapes so Windows clipboard never garbles icons.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS } from '../palette.js';
+
 const PENTATONIC_SCALE = [
   261.63, // C4
   293.66, // D4
@@ -23,14 +25,14 @@ const SKY_THEMES = [
     name: 'day',
     top: '#bae6fd',
     bottom: '#e0f2fe',
-    sunColor: '#facc15',
+    sunColor: ZTK_PALETTE.SUN_YELLOW,
     starsOpacity: '0'
   },
   {
     name: 'sunset',
     top: '#fdba74',
     bottom: '#fef08a',
-    sunColor: '#f97316',
+    sunColor: ZTK_PALETTE.PUMPKIN_ORANGE,
     starsOpacity: '0.25'
   },
   {
@@ -65,7 +67,7 @@ const OBSTACLE_TEMPLATES = {
     yOffsetFromGround: 0,
     svg:
       '<svg viewBox="0 0 76 70" width="76" height="70">' +
-      '<rect x="6" y="10" width="64" height="54" rx="10" fill="#facc15" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="6" y="10" width="64" height="54" rx="10" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
       '<line x1="24" y1="10" x2="24" y2="64" stroke="#ca8a04" stroke-width="4"/>' +
       '<line x1="52" y1="10" x2="52" y2="64" stroke="#ca8a04" stroke-width="4"/>' +
       '<line x1="14" y1="28" x2="62" y2="28" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>' +
@@ -81,8 +83,8 @@ const OBSTACLE_TEMPLATES = {
       '<svg viewBox="0 0 92 42" width="92" height="42">' +
       '<ellipse cx="46" cy="26" rx="42" ry="12" fill="#38bdf8" stroke="#0f172a" stroke-width="4"/>' +
       '<ellipse cx="36" cy="23" rx="18" ry="5" fill="#bae6fd"/>' +
-      '<path d="M22 14 Q26 4 30 14" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M64 12 Q68 2 72 12" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M22 14 Q26 4 30 14" fill="none" stroke="' + ZTK_PALETTE.SKY_BLUE + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M64 12 Q68 2 72 12" fill="none" stroke="' + ZTK_PALETTE.SKY_BLUE + '" stroke-width="3" stroke-linecap="round"/>' +
       '</svg>'
   },
   doubleBale: {
@@ -93,11 +95,11 @@ const OBSTACLE_TEMPLATES = {
     yOffsetFromGround: 0,
     svg:
       '<svg viewBox="0 0 96 116" width="96" height="116">' +
-      '<rect x="4" y="62" width="44" height="48" rx="8" fill="#eab308" stroke="#0f172a" stroke-width="4"/>' +
-      '<rect x="48" y="62" width="44" height="48" rx="8" fill="#facc15" stroke="#0f172a" stroke-width="4"/>' +
-      '<rect x="24" y="14" width="48" height="50" rx="8" fill="#fde047" stroke="#0f172a" stroke-width="4"/>' +
-      '<rect x="34" y="24" width="28" height="28" rx="6" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>' +
-      '<text x="48" y="45" text-anchor="middle" font-size="18" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">+2</text>' +
+      '<rect x="4" y="62" width="44" height="48" rx="8" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="48" y="62" width="44" height="48" rx="8" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="24" y="14" width="48" height="50" rx="8" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="34" y="24" width="28" height="28" rx="6" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<text x="48" y="45" text-anchor="middle" font-size="18" font-weight="900" fill="' + ZTK_PALETTE.INK_OUTLINE + '" font-family="system-ui, sans-serif">+2</text>' +
       '</svg>'
   },
   barnOwl: {
@@ -112,13 +114,16 @@ const OBSTACLE_TEMPLATES = {
       '<ellipse cx="42" cy="36" rx="18" ry="20" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="35" cy="32" r="5" fill="#0f172a"/>' +
       '<circle cx="49" cy="32" r="5" fill="#0f172a"/>' +
-      '<polygon points="39,38 45,38 42,45" fill="#f97316"/>' +
-      '<rect x="28" y="2" width="28" height="20" rx="6" fill="#2563eb" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<polygon points="39,38 45,38 42,45" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '"/>' +
+      '<rect x="28" y="2" width="28" height="20" rx="6" fill="' + ZTK_PALETTE.SKY_BLUE + '" stroke="#0f172a" stroke-width="2.5"/>' +
       '<text x="42" y="17" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">+2</text>' +
       '</svg>'
   }
 };
 
+/**
+ * One-tap sheep fence-jumping mini-game with ZTK_PALETTE foregrounds and Open Biome skies.
+ */
 export default class PastureFenceHopperGame {
   constructor() {
     this.container = null;
@@ -253,8 +258,8 @@ export default class PastureFenceHopperGame {
       '  font-size: clamp(3.2rem, 7vw, 5.2rem); font-weight: 900; color: #0f172a;' +
       '  box-shadow: 0 8px 0 #0f172a; transition: transform 0.16s ease, background-color 0.2s ease;' +
       '}' +
-      '.pfh-sky-counter.pop { transform: scale(1.22); background: #dcfce7; }' +
-      '.pfh-sky-counter.bump { transform: scale(0.9); background: #fee2e2; }' +
+      '.pfh-sky-counter.pop { transform: scale(1.22); background: ' + ZTK_TINTS.TRACTOR_GREEN + '; }' +
+      '.pfh-sky-counter.bump { transform: scale(0.9); background: ' + ZTK_TINTS.BARN_RED + '; }' +
       '.pfh-tap-hint {' +
       '  margin-top: 8px; background: rgba(15, 23, 42, 0.78); color: #ffffff;' +
       '  padding: 5px 16px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;' +
@@ -298,10 +303,10 @@ export default class PastureFenceHopperGame {
       '      <circle cx="820" cy="140" r="4.5" fill="#ffffff"/>' +
       '      <circle cx="490" cy="60" r="3.5" fill="#fef08a"/>' +
       '    </g>' +
-      '    <circle id="pfh-celestial" cx="860" cy="115" r="44" fill="#facc15" stroke="#0f172a" stroke-width="4"/>' +
+      '    <circle id="pfh-celestial" cx="860" cy="115" r="44" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
       '    <path d="M-400 430 Q60 350 520 430 T1400 410 L1400 430 L-400 430 Z" fill="#86efac" opacity="0.65"/>' +
       '    <rect x="-500" y="430" width="2000" height="400" fill="#22c55e" stroke="#0f172a" stroke-width="5"/>' +
-      '    <rect x="-500" y="446" width="2000" height="24" fill="#16a34a" opacity="0.45"/>' +
+      '    <rect x="-500" y="446" width="2000" height="24" fill="' + ZTK_PALETTE.GREEN_UI + '" opacity="0.45"/>' +
       '    <g id="pfh-obstacles-group"></g>' +
       '    <g id="pfh-particles-group"></g>' +
       '    <g id="pfh-sheep-group" transform="translate(180, 362)">' +
@@ -506,7 +511,7 @@ export default class PastureFenceHopperGame {
 
     if (this.count % 5 === 0) {
       this._schedule(() => this.audio.playSuccessChord(), 90);
-      this._spawnParticles(this.sheepX + 40, this.sheepY - 50, '#facc15', 8);
+      this._spawnParticles(this.sheepX + 40, this.sheepY - 50, ZTK_PALETTE.SUN_YELLOW, 8);
     }
 
     this.speech.speak(String(this.count));
@@ -523,7 +528,7 @@ export default class PastureFenceHopperGame {
     this.count = 0;
     this.currentSpeed = this.baseSpeed;
 
-    this._spawnParticles(obs.x + 20, obs.y + 20, '#f59e0b', 6);
+    this._spawnParticles(obs.x + 20, obs.y + 20, ZTK_PALETTE.PUMPKIN_ORANGE, 6);
     this._updateScoreUI('bump');
     this._updateSkyTheme();
 

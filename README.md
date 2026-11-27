@@ -146,6 +146,7 @@ To allow our multi-agent pipelines to one-shot the base application in $60\text{
 4. **3-to-4-Year-Old Motor & Cognitive Ergonomics (Human-Factors Guardrails):**
    * **Oversized Hitboxes:** Minimum touch target size of $96 \times 96\text{ CSS pixels}$ with a $+24\text{ px}$ invisible magnetic snap radius on drop targets.
    * **Scroll-Safe `450ms` Long-Press Launcher Cards (`ADR-001`):** `#launcher-view, #launcher-view *` enforces `touch-action: pan-y` while game cards require a stationary `450ms` hold (`<= 10px` drift) with a radial SVG progress ring (`r = 32`), allowing vertical touch scrolling from anywhere on screen without accidental game launches.
+   * **CVD-Safe Luminance-Staircased Palette & "Never Hue Alone" Dual-Coding (`ADR-003`):** All Tier 1 interactive sprites, sorting tokens, and controls import a 6-color CIE $L^*$ luminance-staircased palette (`#fde02e`, `#24cc78`, `#e66608`, `#0b74ba`, `#a51826`, `#4e1877`), high-contrast paired fill-text tokens (`ZTK_TEXT_ON_FILL`), and inline SVG geometric dual-coding emblems (`ZTK_DUAL_CUES.renderEmblem()`) from `src/palette.js`, while leaving Tier 2 Open Biome environmental backdrops open to per-game variety.
    * **Palm-Rest Multi-Touch Debouncing:** Toddlers frequently rest the thumb or palm of one hand on the screen bezel while dragging with their index finger. Pointer event handlers track active `pointerId` values independently rather than aborting drag state on secondary touch events.
    * **Zero Failure Punishment:** No countdown timers, no "Game Over" states, and no harsh buzzer noises. Incorrect drops gently bounce back to the staging tray with a calm visual cue.
    * **Dual-Corner Parent Gate:** Exiting to the parent settings/install screen requires holding two opposite top corners simultaneously for $2.0\text{ seconds}$ (preventing accidental toddler exits while avoiding text-based math gates).
@@ -166,12 +167,14 @@ zero-telemetry-kids/
 ├── roadmap.md                 # Phased implementation roadmap & Montessori seed queue
 ├── index.html                 # Strict-CSP PWA shell & Dual-Corner Parent Gate
 ├── manifest.json              # Standalone landscape PWA manifest
-├── sw.js                      # 100% pre-cached offline Service Worker (v15)
+├── sw.js                      # 100% pre-cached offline Service Worker (v16)
 ├── docs/
-│   └── decisions/             # Architecture Decision Records (ADR-001+)
+│   ├── decisions/             # Architecture Decision Records (ADR-001, ADR-003)
+│   └── foundry/               # Visual primitives & Montessori module specifications
 └── src/
     ├── app.js                 # Core launcher, AudioContext synth, & SpeechSynthesis wrapper
     ├── install-helper.js      # OS-aware Android (beforeinstallprompt) & iOS install banner
+    ├── palette.js             # ADR-003 CVD-safe luminance-staircased palette & dual-coding SVG emblems
     ├── registry.js            # Declarative mini-game module registry
     └── games/                 # Self-contained ES6 + inline SVG mini-game modules
 ```

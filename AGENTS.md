@@ -45,6 +45,10 @@ This repository is governed by strict architectural, security, and human-factors
    * Incorrect drops MUST gently animate back to their home staging coordinates accompanied by a soft, non-punitive low-frequency thud (`audioApi.playGentleThud()`).
 5. **Dual-Corner Parent Gate ($2.0\text{ Seconds}$):**
    * Navigating back to the main launcher or opening parent controls from inside an active game requires holding both the top-left and top-right corner zones simultaneously for `2000ms` (managed automatically by the shell's `ParentGate` service).
+6. **CVD-Safe Luminance-Staircased Palette & "Never Hue Alone" Dual-Coding Invariant (`ADR-003`):**
+   * All Tier 1 interactive foreground sprites, sorting tokens, controls, and UI chrome MUST import canonical CIE $L^*$ luminance-staircased color tokens from `src/palette.js` (`ZTK_PALETTE`: `SUN_YELLOW` `#fde02e`, `TRACTOR_GREEN` `#24cc78`, `PUMPKIN_ORANGE` `#e66608`, `SKY_BLUE` `#0b74ba`, `BARN_RED` `#a51826`, `PLUM_PURPLE` `#4e1877`) or reference `--ztk-*` CSS variables in `index.html`, while leaving Tier 2 Open Biome environmental backdrops untouched for per-game variety.
+   * Filled controls and badges MUST pair backgrounds with `ZTK_TEXT_ON_FILL` (`#0f172a` dark ink on Yellow/Green/Orange; `#ffffff` white ink on Blue/Red/Purple).
+   * Interactive controls, color-matching targets, and state feedback MUST pair hue with a redundant non-color cue (`ZTK_DUAL_CUES.renderEmblem()`, distinct geometry, fixed spatial position, kinematic motion, or spoken `speechApi.speak()` prompt) per `docs/decisions/ADR-003_2026-11-25_CVD-Safe-Luminance-Staircased-Palette-And-Dual-Coding.md`.
 
 ---
 

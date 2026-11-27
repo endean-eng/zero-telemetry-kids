@@ -1,21 +1,23 @@
 /**
  * @file src/games/phonics-bubble-pop.js
  * @description Launch Module 3 (L-03): Letter & Phonics Bubble Pop.
- *              Pedagogical Basis: Montessori Sandpaper Letters & Phonemic Awareness (Ages 3.0–4.5).
+ *              Pedagogical Basis: Montessori Sandpaper Letters & Phonemic Awareness (Ages 3.0-4.5).
  *              Uses dictionary-validated English interjections/syllables ('ssss', 'mmmm', 'aaah', 'tuhh',
  *              'buhh', 'kuhh', 'puhh', 'gah') so Windows/Chrome/Safari SpeechSynthesis never spells
  *              3-letter strings aloud as acronyms like "G-U-H".
  */
 
+import { ZTK_PALETTE } from '../palette.js';
+
 const PHONICS_DECK = [
-  { letter: 'S', phonemeSpeech: 'ssss', displaySound: '/s/', example: 'Sun', color: '#dc2626' },
-  { letter: 'M', phonemeSpeech: 'mmmm', displaySound: '/m/', example: 'Moon', color: '#2563eb' },
-  { letter: 'A', phonemeSpeech: 'aaah', displaySound: '/a/', example: 'Apple', color: '#16a34a' },
-  { letter: 'T', phonemeSpeech: 'tuhh', displaySound: '/t/', example: 'Tractor', color: '#ea580c' },
-  { letter: 'B', phonemeSpeech: 'buhh', displaySound: '/b/', example: 'Barn', color: '#7c3aed' },
-  { letter: 'C', phonemeSpeech: 'kuhh', displaySound: '/k/', example: 'Corn', color: '#d97706' },
-  { letter: 'P', phonemeSpeech: 'puhh', displaySound: '/p/', example: 'Pumpkin', color: '#db2777' },
-  { letter: 'G', phonemeSpeech: 'gah', displaySound: '/g/', example: 'Goat', color: '#059669' }
+  { letter: 'S', phonemeSpeech: 'ssss', displaySound: '/s/', example: 'Sun', color: ZTK_PALETTE.BARN_RED },
+  { letter: 'M', phonemeSpeech: 'mmmm', displaySound: '/m/', example: 'Moon', color: ZTK_PALETTE.SKY_BLUE },
+  { letter: 'A', phonemeSpeech: 'aaah', displaySound: '/a/', example: 'Apple', color: ZTK_PALETTE.GREEN_UI },
+  { letter: 'T', phonemeSpeech: 'tuhh', displaySound: '/t/', example: 'Tractor', color: ZTK_PALETTE.PUMPKIN_ORANGE },
+  { letter: 'B', phonemeSpeech: 'buhh', displaySound: '/b/', example: 'Barn', color: ZTK_PALETTE.PLUM_PURPLE },
+  { letter: 'C', phonemeSpeech: 'kuhh', displaySound: '/k/', example: 'Corn', color: ZTK_PALETTE.PUMPKIN_ORANGE },
+  { letter: 'P', phonemeSpeech: 'puhh', displaySound: '/p/', example: 'Pumpkin', color: ZTK_PALETTE.BARN_RED },
+  { letter: 'G', phonemeSpeech: 'gah', displaySound: '/g/', example: 'Goat', color: ZTK_PALETTE.PLUM_PURPLE }
 ];
 
 function shuffle(arr) {
@@ -27,6 +29,9 @@ function shuffle(arr) {
   return copy;
 }
 
+/**
+ * Montessori language phonics bubble-popping mini-game using ZTK_PALETTE tokens.
+ */
 export default class PhonicsBubblePopGame {
   constructor() {
     this.container = null;
@@ -185,7 +190,7 @@ export default class PhonicsBubblePopGame {
       '</style>' +
       '<div class="pbp-stage">' +
       '<button type="button" class="pbp-prompt-btn" id="pbp-repeat-btn">' +
-      '<span style="font-size:1.8rem;">🔊</span>' +
+      '<span style="font-size:1.8rem;">\uD83D\uDD0A</span>' +
       '<span>Find sound <strong style="color:' +
       this.targetItem.color +
       '; font-size:1.55rem;">' +
@@ -193,7 +198,7 @@ export default class PhonicsBubblePopGame {
       ' (' +
       this.targetItem.letter +
       this.targetItem.letter.toLowerCase() +
-      ')</strong> — ' +
+      ')</strong> \u2014 ' +
       this.targetItem.example +
       '</span>' +
       '</button>' +

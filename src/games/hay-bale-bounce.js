@@ -6,6 +6,8 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS } from '../palette.js';
+
 const PENTATONIC_SCALE = [
   261.63, // C4
   293.66, // D4
@@ -24,29 +26,32 @@ const CROP_SPRITES = [
   {
     name: 'apple',
     svg:
-      '<path d="M0 -24 L4 -36" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>' +
-      '<ellipse cx="10" cy="-30" rx="9" ry="4.5" transform="rotate(-20 10 -30)" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>' +
-      '<circle cx="0" cy="0" r="26" fill="#dc2626" stroke="#0f172a" stroke-width="4"/>' +
+      '<path d="M0 -24 L4 -36" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="10" cy="-30" rx="9" ry="4.5" transform="rotate(-20 10 -30)" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="0" cy="0" r="26" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="-9" cy="-9" r="6" fill="#fca5a5"/>'
   },
   {
     name: 'pumpkin',
     svg:
-      '<path d="M-4 -24 L4 -34 L6 -22 Z" fill="#16a34a" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<ellipse cx="-12" cy="0" rx="16" ry="22" fill="#ea580c" stroke="#0f172a" stroke-width="4"/>' +
-      '<ellipse cx="12" cy="0" rx="16" ry="22" fill="#ea580c" stroke="#0f172a" stroke-width="4"/>' +
-      '<ellipse cx="0" cy="0" rx="18" ry="24" fill="#f97316" stroke="#0f172a" stroke-width="4"/>'
+      '<path d="M-4 -24 L4 -34 L6 -22 Z" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<ellipse cx="-12" cy="0" rx="16" ry="22" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="12" cy="0" rx="16" ry="22" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="0" cy="0" rx="18" ry="24" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>'
   },
   {
     name: 'melon',
     svg:
-      '<circle cx="0" cy="0" r="26" fill="#16a34a" stroke="#0f172a" stroke-width="4"/>' +
+      '<circle cx="0" cy="0" r="26" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4"/>' +
       '<path d="M-14 -21 Q0 0 -14 21" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M0 -25 Q10 0 0 25" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M14 -21 Q22 0 14 21" fill="none" stroke="#86efac" stroke-width="4" stroke-linecap="round"/>'
   }
 ];
 
+/**
+ * Cooperative barn-loft crop-bouncing paddle mini-game using ZTK_PALETTE tokens.
+ */
 export default class HayBaleBounceGame {
   constructor() {
     this.container = null;
@@ -87,9 +92,9 @@ export default class HayBaleBounceGame {
 
     // Level 2 Target Baskets
     this.baskets = [
-      { id: 0, x: 185, y: 102, width: 170, height: 68, points: 1, color: '#dc2626' },
-      { id: 1, x: 415, y: 102, width: 170, height: 68, points: 2, color: '#2563eb' },
-      { id: 2, x: 645, y: 102, width: 170, height: 68, points: 3, color: '#16a34a' }
+      { id: 0, x: 185, y: 102, width: 170, height: 68, points: 1, color: ZTK_PALETTE.BARN_RED },
+      { id: 1, x: 415, y: 102, width: 170, height: 68, points: 2, color: ZTK_PALETTE.SKY_BLUE },
+      { id: 2, x: 645, y: 102, width: 170, height: 68, points: 3, color: ZTK_PALETTE.TRACTOR_GREEN }
     ];
     this.bonusBasketIndex = 1;
 
@@ -174,9 +179,9 @@ export default class HayBaleBounceGame {
     const loftTargetsSvg =
       this.level === 1
         ? '<g id="hbb-loft-single">' +
-          '  <path d="M270 96 L500 58 L730 96 V176 H270 Z" fill="#dc2626" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
+          '  <path d="M270 96 L500 58 L730 96 V176 H270 Z" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
           '  <rect x="310" y="104" width="380" height="68" rx="14" fill="#fef08a" stroke="#0f172a" stroke-width="4"/>' +
-          '  <path d="M322 168 Q410 132 500 162 Q590 132 678 168 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>' +
+          '  <path d="M322 168 Q410 132 500 162 Q590 132 678 168 Z" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#ca8a04" stroke-width="3"/>' +
           '  <text x="500" y="146" text-anchor="middle" font-size="26" font-weight="900" fill="#92400e" font-family="system-ui, sans-serif">BARN LOFT (+1)</text>' +
           '</g>'
         : '<g id="hbb-loft-baskets">' +
@@ -238,7 +243,7 @@ export default class HayBaleBounceGame {
       '  display: flex; align-items: center; gap: 10px; cursor: pointer;' +
       '}' +
       '.hbb-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }' +
-      '.hbb-level-btn { background: #fef08a; }' +
+      '.hbb-level-btn { background: ' + ZTK_TINTS.SUN_YELLOW + '; }' +
       '.hbb-score-pill {' +
       '  min-height: 70px; padding: 6px 22px; border-radius: 999px;' +
       '  background: #dcfce7; border: 4px solid #0f172a; box-shadow: 0 5px 0 #0f172a;' +
@@ -273,8 +278,8 @@ export default class HayBaleBounceGame {
       '    </defs>' +
       /* Wide bleed sky, barn wall pillars, and grass keep 1:1 round crops while framing 20:9 screens cleanly */
       '    <rect x="-500" y="-300" width="2000" height="790" fill="url(#hbb-sky)" />' +
-      '    <rect x="-500" y="76" width="546" height="417" fill="#dc2626" stroke="#0f172a" stroke-width="4" />' +
-      '    <rect x="954" y="76" width="546" height="417" fill="#dc2626" stroke="#0f172a" stroke-width="4" />' +
+      '    <rect x="-500" y="76" width="546" height="417" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="4" />' +
+      '    <rect x="954" y="76" width="546" height="417" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="4" />' +
       '    <rect x="-500" y="490" width="2000" height="350" fill="#22c55e" stroke="#0f172a" stroke-width="5" />' +
       '    <line x1="46" y1="494" x2="954" y2="494" stroke="#86efac" stroke-width="4" stroke-dasharray="18 14" />' +
       loftTargetsSvg +
@@ -306,7 +311,7 @@ export default class HayBaleBounceGame {
       w +
       '" height="' +
       (h - 10) +
-      '" rx="12" fill="#facc15" stroke="#0f172a" stroke-width="4.5"/>' +
+      '" rx="12" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4.5"/>' +
       '<line x1="' +
       twine1 +
       '" y1="2" x2="' +
@@ -325,7 +330,7 @@ export default class HayBaleBounceGame {
       (h - 14) +
       '" width="' +
       (w - 12) +
-      '" height="12" rx="5" fill="#ea580c" stroke="#0f172a" stroke-width="3.5"/>' +
+      '" height="12" rx="5" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3.5"/>' +
       '<circle cx="' +
       wheelLeftX +
       '" cy="' +
@@ -335,7 +340,7 @@ export default class HayBaleBounceGame {
       wheelLeftX +
       '" cy="' +
       (h + 2) +
-      '" r="5" fill="#f59e0b"/>' +
+      '" r="5" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
       '<circle cx="' +
       wheelRightX +
       '" cy="' +
@@ -345,7 +350,7 @@ export default class HayBaleBounceGame {
       wheelRightX +
       '" cy="' +
       (h + 2) +
-      '" r="5" fill="#f59e0b"/>'
+      '" r="5" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>'
     );
   }
 
@@ -525,7 +530,7 @@ export default class HayBaleBounceGame {
 
     if (this.score % 5 === 0 || pointsAdded >= 3) {
       this._schedule(() => this.audio.playSuccessChord(), 80);
-      this._spawnParticles(hitX, hitY, '#facc15', 8);
+      this._spawnParticles(hitX, hitY, ZTK_PALETTE.SUN_YELLOW, 8);
     } else {
       this._spawnParticles(hitX, hitY, '#86efac', 5);
     }
@@ -659,7 +664,7 @@ export default class HayBaleBounceGame {
       this.isCartBounceActive = true;
       this.paddleSquash = 1.0;
       this.audio.playNote(440.0, 0.14);
-      this._spawnParticles(this.ballX, paddleTop, '#facc15', 5);
+      this._spawnParticles(this.ballX, paddleTop, ZTK_PALETTE.SUN_YELLOW, 5);
     }
 
     const grassFloorY = 490 - this.ballRadius;

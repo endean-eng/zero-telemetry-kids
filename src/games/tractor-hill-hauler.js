@@ -7,6 +7,8 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS } from '../palette.js';
+
 const PENTATONIC_SCALE = [
   261.63, // C4
   293.66, // D4
@@ -37,6 +39,9 @@ const NUMBER_WORDS = [
   'Twelve'
 ];
 
+/**
+ * Dual-pedal Newtonian tractor hill-hauling mini-game with ZTK_PALETTE and Class 1 dual-coded pedals.
+ */
 export default class TractorHillHaulerGame {
   constructor() {
     this.container = null;
@@ -267,29 +272,29 @@ export default class TractorHillHaulerGame {
 
     if (type === 'puddle') {
       g.innerHTML =
-        '<ellipse cx="0" cy="4" rx="78" ry="15" fill="#0ea5e9" stroke="#0f172a" stroke-width="4"/>' +
+        '<ellipse cx="0" cy="4" rx="78" ry="15" fill="' + ZTK_PALETTE.SKY_BLUE + '" stroke="#0f172a" stroke-width="4"/>' +
         '<ellipse cx="-18" cy="1" rx="34" ry="6" fill="#7dd3fc"/>' +
         '<ellipse cx="28" cy="5" rx="22" ry="4" fill="#bae6fd"/>';
     } else if (type === 'hayStack') {
       g.innerHTML =
-        '<rect x="-38" y="-34" width="38" height="34" rx="6" fill="#eab308" stroke="#0f172a" stroke-width="3.5"/>' +
-        '<rect x="0" y="-34" width="38" height="34" rx="6" fill="#facc15" stroke="#0f172a" stroke-width="3.5"/>' +
-        '<rect x="-19" y="-66" width="38" height="34" rx="6" fill="#fde047" stroke="#0f172a" stroke-width="3.5"/>';
+        '<rect x="-38" y="-34" width="38" height="34" rx="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<rect x="0" y="-34" width="38" height="34" rx="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<rect x="-19" y="-66" width="38" height="34" rx="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>';
     } else if (type === 'crateStack') {
       g.innerHTML =
         '<rect x="-26" y="-44" width="52" height="44" rx="5" fill="#d97706" stroke="#0f172a" stroke-width="3.5"/>' +
         '<line x1="-22" y1="-40" x2="22" y2="-4" stroke="#92400e" stroke-width="4"/>' +
         '<line x1="22" y1="-40" x2="-22" y2="-4" stroke="#92400e" stroke-width="4"/>' +
-        '<circle cx="0" cy="-58" r="16" fill="#f97316" stroke="#0f172a" stroke-width="3.5"/>' +
-        '<path d="M-2 -74 L2 -80" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>';
+        '<circle cx="0" cy="-58" r="16" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<path d="M-2 -74 L2 -80" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="4" stroke-linecap="round"/>';
     } else if (type === 'barn') {
       const label = String(checkpointNum || 1);
       g.innerHTML =
-        '<path d="M-76 0 V-92 L0 -142 L76 -92 V0 Z" fill="#dc2626" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M-76 0 V-92 L0 -142 L76 -92 V0 Z" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
         '<rect x="-28" y="-68" width="56" height="68" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>' +
-        '<line x1="-28" y1="-68" x2="28" y2="0" stroke="#dc2626" stroke-width="3.5"/>' +
-        '<line x1="28" y1="-68" x2="-28" y2="0" stroke="#dc2626" stroke-width="3.5"/>' +
-        '<circle cx="0" cy="-100" r="18" fill="#fef08a" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<line x1="-28" y1="-68" x2="28" y2="0" stroke="' + ZTK_PALETTE.BARN_RED + '" stroke-width="3.5"/>' +
+        '<line x1="28" y1="-68" x2="-28" y2="0" stroke="' + ZTK_PALETTE.BARN_RED + '" stroke-width="3.5"/>' +
+        '<circle cx="0" cy="-100" r="18" fill="' + ZTK_TINTS.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
         '<text x="0" y="-93" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">' +
         label +
         '</text>';
@@ -319,7 +324,7 @@ export default class TractorHillHaulerGame {
           '  <span class="thh-pedal-sub">Beep Beep</span>' +
           '</button>'
         : '<button type="button" class="thh-pedal thh-pedal-brake" id="thh-pedal-left" aria-label="Brake and Slow Down">' +
-          '  <span class="thh-pedal-big">SLOW</span>' +
+          '  <span class="thh-pedal-big"><svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-3px;margin-right:4px;"><rect x="4" y="3" width="6" height="18" rx="1.5" fill="#ffffff"/><rect x="14" y="3" width="6" height="18" rx="1.5" fill="#ffffff"/></svg>SLOW</span>' +
           '  <span class="thh-pedal-sub">Catch / Brake</span>' +
           '</button>';
 
@@ -362,13 +367,13 @@ export default class TractorHillHaulerGame {
       '  transform: translateY(6px); box-shadow: 0 2px 0 #0f172a;' +
       '}' +
       '.thh-pedal-go {' +
-      '  right: 26px; background: #22c55e; color: #ffffff;' +
+      '  right: 26px; background: ' + ZTK_PALETTE.TRACTOR_GREEN + '; color: ' + ZTK_PALETTE.INK_OUTLINE + ';' +
       '}' +
       '.thh-pedal-horn {' +
-      '  left: 26px; background: #facc15; color: #0f172a;' +
+      '  left: 26px; background: ' + ZTK_PALETTE.SUN_YELLOW + '; color: ' + ZTK_PALETTE.INK_OUTLINE + ';' +
       '}' +
       '.thh-pedal-brake {' +
-      '  left: 26px; background: #ef4444; color: #ffffff;' +
+      '  left: 26px; background: ' + ZTK_PALETTE.BARN_RED + '; color: #ffffff;' +
       '}' +
       '.thh-pedal-big { font-size: 2rem; font-weight: 900; line-height: 1; }' +
       '.thh-pedal-sub { font-size: 0.95rem; font-weight: 800; opacity: 0.92; }' +
@@ -388,7 +393,7 @@ export default class TractorHillHaulerGame {
       '  </div>' +
       leftPedalHtml +
       '  <button type="button" class="thh-pedal thh-pedal-go" id="thh-pedal-go" aria-label="Gas Pedal Go">' +
-      '    <span class="thh-pedal-big">GO!</span>' +
+      '    <span class="thh-pedal-big">GO!<svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-3px;margin-left:4px;"><polygon points="4,3 22,12 4,21" fill="#0f172a"/></svg></span>' +
       '    <span class="thh-pedal-sub">Hold Gas</span>' +
       '  </button>' +
       '  <svg class="thh-world-svg" id="thh-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">' +
@@ -427,30 +432,30 @@ export default class TractorHillHaulerGame {
       this._buildMiniPumpkinSvg() +
       '</g>' +
       '      <line x1="-68" y1="-68" x2="68" y2="-68" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>' +
-      '      <polygon points="-68,-58 68,-58 54,-18 -54,-18" fill="#ea580c" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '      <polygon points="-68,-58 68,-58 54,-18 -54,-18" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>' +
       '      <g id="thh-trailer-wheel" transform="translate(0, -20)">' +
       '        <circle cx="0" cy="0" r="20" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>' +
-      '        <line x1="-12" y1="0" x2="12" y2="0" stroke="#facc15" stroke-width="4"/>' +
-      '        <line x1="0" y1="-12" x2="0" y2="12" stroke="#facc15" stroke-width="4"/>' +
-      '        <circle cx="0" cy="0" r="7" fill="#f59e0b"/>' +
+      '        <line x1="-12" y1="0" x2="12" y2="0" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="4"/>' +
+      '        <line x1="0" y1="-12" x2="0" y2="12" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="4"/>' +
+      '        <circle cx="0" cy="0" r="7" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
       '      </g>' +
       '    </g>' +
       '    <g id="thh-tractor-group">' +
-      '      <rect x="-18" y="-96" width="52" height="44" rx="8" fill="#16a34a" stroke="#0f172a" stroke-width="4.5"/>' +
+      '      <rect x="-18" y="-96" width="52" height="44" rx="8" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4.5"/>' +
       '      <rect x="-8" y="-88" width="32" height="24" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/>' +
       '      <rect x="68" y="-88" width="10" height="28" rx="3" fill="#334155" stroke="#0f172a" stroke-width="3"/>' +
-      '      <rect x="-24" y="-62" width="118" height="40" rx="10" fill="#16a34a" stroke="#0f172a" stroke-width="4.5"/>' +
+      '      <rect x="-24" y="-62" width="118" height="40" rx="10" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4.5"/>' +
       '      <g id="thh-wheel-rear" transform="translate(0, -28)">' +
       '        <circle cx="0" cy="0" r="28" fill="#1e293b" stroke="#0f172a" stroke-width="4.5"/>' +
-      '        <line x1="-18" y1="0" x2="18" y2="0" stroke="#facc15" stroke-width="5"/>' +
-      '        <line x1="0" y1="-18" x2="0" y2="18" stroke="#facc15" stroke-width="5"/>' +
-      '        <circle cx="0" cy="0" r="11" fill="#f59e0b" stroke="#0f172a" stroke-width="3"/>' +
+      '        <line x1="-18" y1="0" x2="18" y2="0" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="5"/>' +
+      '        <line x1="0" y1="-18" x2="0" y2="18" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="5"/>' +
+      '        <circle cx="0" cy="0" r="11" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3"/>' +
       '      </g>' +
       '      <g id="thh-wheel-front" transform="translate(86, -20)">' +
       '        <circle cx="0" cy="0" r="20" fill="#1e293b" stroke="#0f172a" stroke-width="4.5"/>' +
-      '        <line x1="-12" y1="0" x2="12" y2="0" stroke="#facc15" stroke-width="4"/>' +
-      '        <line x1="0" y1="-12" x2="0" y2="12" stroke="#facc15" stroke-width="4"/>' +
-      '        <circle cx="0" cy="0" r="8" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '        <line x1="-12" y1="0" x2="12" y2="0" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="4"/>' +
+      '        <line x1="0" y1="-12" x2="0" y2="12" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="4"/>' +
+      '        <circle cx="0" cy="0" r="8" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="2.5"/>' +
       '      </g>' +
       '    </g>' +
       '    <g id="thh-loose-pumpkins-layer"></g>' +
@@ -463,25 +468,25 @@ export default class TractorHillHaulerGame {
 
   _buildMiniPumpkinSvg() {
     return (
-      '<path d="M-2 -20 L2 -27" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>' +
-      '<ellipse cx="-7" cy="-6" rx="12" ry="15" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>' +
-      '<ellipse cx="7" cy="-6" rx="12" ry="15" fill="#ea580c" stroke="#0f172a" stroke-width="3"/>' +
-      '<ellipse cx="0" cy="-6" rx="13" ry="16" fill="#f97316" stroke="#0f172a" stroke-width="3"/>'
+      '<path d="M-2 -20 L2 -27" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<ellipse cx="-7" cy="-6" rx="12" ry="15" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<ellipse cx="7" cy="-6" rx="12" ry="15" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<ellipse cx="0" cy="-6" rx="13" ry="16" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3"/>'
     );
   }
 
   _buildLeftPumpkinHalfSvg() {
     return (
-      '<path d="M-2 -21 L0 -27" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M0 -21 C-16 -21, -20 -8, -18 4 C-15 12, -6 12, 0 10 L-3 3 L2 -4 L-3 -12 Z" fill="#ea580c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M-1 -17 C-9 -16, -11 -6, -9 3 C-7 7, -2 7, 0 6 L-3 2 L1 -4 L-2 -11 Z" fill="#fde047"/>'
+      '<path d="M-2 -21 L0 -27" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M0 -21 C-16 -21, -20 -8, -18 4 C-15 12, -6 12, 0 10 L-3 3 L2 -4 L-3 -12 Z" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M-1 -17 C-9 -16, -11 -6, -9 3 C-7 7, -2 7, 0 6 L-3 2 L1 -4 L-2 -11 Z" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>'
     );
   }
 
   _buildRightPumpkinHalfSvg() {
     return (
-      '<path d="M0 -21 C16 -21, 20 -8, 18 4 C15 12, 6 12, 0 10 L-2 3 L3 -4 L-2 -12 Z" fill="#f97316" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M1 -17 C9 -16, 11 -6, 9 3 C7 7, 2 7, 0 6 L-1 2 L3 -4 L0 -11 Z" fill="#fde047"/>'
+      '<path d="M0 -21 C16 -21, 20 -8, 18 4 C15 12, 6 12, 0 10 L-2 3 L3 -4 L-2 -12 Z" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M1 -17 C9 -16, 11 -6, 9 3 C7 7, 2 7, 0 6 L-1 2 L3 -4 L0 -11 Z" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>'
     );
   }
 

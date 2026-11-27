@@ -454,7 +454,7 @@ class ZeroTelemetryApp {
       '<div class="hold-ring-overlay" aria-hidden="true">' +
       '<svg class="hold-ring-svg" viewBox="0 0 80 80">' +
       '<circle cx="40" cy="40" r="32" fill="#0f172a" fill-opacity="0.78" />' +
-      '<circle class="hold-ring-progress" cx="40" cy="40" r="32" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-dasharray="' +
+      '<circle class="hold-ring-progress" cx="40" cy="40" r="32" fill="none" stroke="var(--ztk-green)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' +
       HOLD_RING_CIRCUMFERENCE +
       '" stroke-dashoffset="' +
       HOLD_RING_CIRCUMFERENCE +

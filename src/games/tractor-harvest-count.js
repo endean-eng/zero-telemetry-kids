@@ -9,6 +9,8 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
+import { ZTK_PALETTE, ZTK_TINTS } from '../palette.js';
+
 const NUMBER_WORDS = [
   'Zero',
   'One',
@@ -42,10 +44,10 @@ const CROPS = [
     plural: 'pumpkins',
     svg:
       '<svg viewBox="0 0 96 96" width="100%" height="100%">' +
-      '<path d="M44 14 C44 8, 54 8, 54 18 L52 28 L44 28 Z" fill="#16a34a" stroke="#0f172a" stroke-width="4"/>' +
-      '<ellipse cx="32" cy="56" rx="20" ry="26" fill="#ea580c" stroke="#0f172a" stroke-width="4"/>' +
-      '<ellipse cx="64" cy="56" rx="20" ry="26" fill="#ea580c" stroke="#0f172a" stroke-width="4"/>' +
-      '<ellipse cx="48" cy="56" rx="22" ry="28" fill="#f97316" stroke="#0f172a" stroke-width="4"/>' +
+      '<path d="M44 14 C44 8, 54 8, 54 18 L52 28 L44 28 Z" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="32" cy="56" rx="20" ry="26" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="64" cy="56" rx="20" ry="26" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<ellipse cx="48" cy="56" rx="22" ry="28" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="4"/>' +
       '</svg>'
   },
   {
@@ -54,9 +56,9 @@ const CROPS = [
     plural: 'apples',
     svg:
       '<svg viewBox="0 0 96 96" width="100%" height="100%">' +
-      '<path d="M48 24 L52 10" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>' +
-      '<ellipse cx="60" cy="18" rx="10" ry="5" transform="rotate(-20 60 18)" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>' +
-      '<circle cx="48" cy="56" r="28" fill="#dc2626" stroke="#0f172a" stroke-width="4"/>' +
+      '<path d="M48 24 L52 10" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="60" cy="18" rx="10" ry="5" transform="rotate(-20 60 18)" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="48" cy="56" r="28" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="38" cy="46" r="6" fill="#fca5a5"/>' +
       '</svg>'
   },
@@ -66,9 +68,9 @@ const CROPS = [
     plural: 'ears of corn',
     svg:
       '<svg viewBox="0 0 96 96" width="100%" height="100%">' +
-      '<ellipse cx="48" cy="48" rx="18" ry="32" fill="#f59e0b" stroke="#0f172a" stroke-width="4"/>' +
-      '<path d="M30 56 Q22 78 48 84 Q38 66 32 52 Z" fill="#16a34a" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>' +
-      '<path d="M66 56 Q74 78 48 84 Q58 66 64 52 Z" fill="#16a34a" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<ellipse cx="48" cy="48" rx="18" ry="32" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
+      '<path d="M30 56 Q22 78 48 84 Q38 66 32 52 Z" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M66 56 Q74 78 48 84 Q58 66 64 52 Z" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>' +
       '</svg>'
   }
 ];
@@ -82,6 +84,9 @@ function shuffle(arr) {
   return copy;
 }
 
+/**
+ * Montessori numeracy tractor-wagon harvest counting mini-game using ZTK_PALETTE tokens.
+ */
 export default class TractorHarvestCountGame {
   constructor() {
     this.container = null;
@@ -250,9 +255,9 @@ export default class TractorHarvestCountGame {
       3: '\uD83C\uDFC6 Level 3: Extra Crops'
     };
     const levelColors = {
-      1: '#fef08a',
-      2: '#ddd6fe',
-      3: '#fed7aa'
+      1: ZTK_TINTS.SUN_YELLOW,
+      2: ZTK_TINTS.PLUM_PURPLE,
+      3: ZTK_TINTS.PUMPKIN_ORANGE
     };
 
     const cropsHtml = fieldItems
@@ -435,12 +440,12 @@ export default class TractorHarvestCountGame {
       '</div>' +
       '<svg class="thc-wagon-svg" viewBox="0 0 340 140" width="340" height="136">' +
       '<line x1="268" y1="82" x2="338" y2="82" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>' +
-      '<circle cx="332" cy="82" r="7" fill="#f59e0b" stroke="#0f172a" stroke-width="3"/>' +
-      '<polygon points="16,24 296,24 268,98 44,98" fill="#ea580c" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<circle cx="332" cy="82" r="7" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3"/>' +
+      '<polygon points="16,24 296,24 268,98 44,98" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
       '<circle cx="84" cy="108" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>' +
-      '<circle cx="84" cy="108" r="10" fill="#f59e0b"/>' +
+      '<circle cx="84" cy="108" r="10" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
       '<circle cx="228" cy="108" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>' +
-      '<circle cx="228" cy="108" r="10" fill="#f59e0b"/>' +
+      '<circle cx="228" cy="108" r="10" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
       '</svg>' +
       '<div class="thc-badge" id="thc-counter-badge">' +
       this._renderWagonBadgeHtml() +
@@ -450,14 +455,14 @@ export default class TractorHarvestCountGame {
       '<circle class="thc-smoke thc-smoke-1" cx="117" cy="18" r="9" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>' +
       '<circle class="thc-smoke thc-smoke-2" cx="117" cy="18" r="11" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>' +
       '<circle class="thc-smoke thc-smoke-3" cx="117" cy="18" r="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>' +
-      '<rect x="28" y="20" width="54" height="46" rx="8" fill="#16a34a" stroke="#0f172a" stroke-width="5"/>' +
+      '<rect x="28" y="20" width="54" height="46" rx="8" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="5"/>' +
       '<rect x="38" y="28" width="34" height="26" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/>' +
-      '<rect x="20" y="54" width="112" height="44" rx="10" fill="#16a34a" stroke="#0f172a" stroke-width="5"/>' +
+      '<rect x="20" y="54" width="112" height="44" rx="10" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="5"/>' +
       '<rect x="112" y="26" width="10" height="30" rx="3" fill="#334155" stroke="#0f172a" stroke-width="3"/>' +
       '<circle cx="46" cy="98" r="32" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>' +
-      '<circle cx="46" cy="98" r="14" fill="#f59e0b" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="46" cy="98" r="14" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3"/>' +
       '<circle cx="112" cy="106" r="22" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>' +
-      '<circle cx="112" cy="106" r="9" fill="#f59e0b" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="112" cy="106" r="9" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3"/>' +
       '</svg>' +
       '</div>' +
       '</div>' +
