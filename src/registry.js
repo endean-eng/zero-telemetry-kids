@@ -5,6 +5,12 @@
 
 import { ZTK_PALETTE, ZTK_TINTS } from './palette.js';
 
+/**
+ * Ordered catalog of playable mini-games rendered in the launcher and loaded on demand.
+ * Each entry pairs ADR-003 ZTK_PALETTE inline SVG artwork with a lazy dynamic import()
+ * so the shell boots quickly and every module remains 100% precached by sw.js.
+ * @type {Array<{id: string, title: string, category: string, ageBracket: string, accentColor: string, iconSvg: string, loader: () => Promise<any>}>}
+ */
 export const GAME_REGISTRY = [
   {
     id: 'barn-shape-sort',
@@ -118,10 +124,10 @@ export const GAME_REGISTRY = [
     title: 'Tractor Hill Hauler',
     category: 'Action & Physics',
     ageBracket: '3-6 yrs',
-    accentColor: ZTK_PALETTE.GREEN_UI,
+    accentColor: ZTK_PALETTE.TRACTOR_GREEN,
     iconSvg:
       '<svg viewBox="0 0 96 96" width="88" height="88">' +
-      '<path d="M8 78 Q48 52 88 38 L88 86 L8 86 Z" fill="#22c55e" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M8 78 Q48 52 88 38 L88 86 L8 86 Z" fill="' + ZTK_PALETTE.SOIL_BROWN + '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
       '<g transform="translate(24, 58) rotate(-20)">' +
       '<rect x="2" y="-30" width="22" height="18" rx="4" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +
       '<rect x="0" y="-16" width="44" height="16" rx="4" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="3"/>' +

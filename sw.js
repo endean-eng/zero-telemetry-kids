@@ -1,11 +1,13 @@
 /**
  * @file sw.js
- * @description Hardened Service Worker (v16) for Zero-Telemetry Kids.
+ * @description Hardened Service Worker (v17) for Zero-Telemetry Kids.
  *              Enforces 100% offline cache-first execution in production while preventing zero-byte cache poisoning.
  */
 
-const CACHE_NAME = 'zero-telemetry-kids-v16';
+// Increment cache version on shell or asset updates so activate() purges stale caches.
+const CACHE_NAME = 'zero-telemetry-kids-v17';
 
+// Must mirror every core shell file and src/registry.js module for Airplane Mode execution.
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -23,6 +25,7 @@ const PRECACHE_ASSETS = [
   './src/games/tractor-hill-hauler.js'
 ];
 
+// Bypass HTTP cache during install and reject 0-byte responses to prevent offline cache poisoning.
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -45,6 +48,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+// Evict previous cache versions and claim open clients immediately for consistent asset versions.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
@@ -105,6 +109,7 @@ self.addEventListener('fetch', (event) => {
     host.indexOf('192.168.') === 0 ||
     host.indexOf('10.') === 0;
 
+  // Use network-first on local/LAN hosts so developer edits appear immediately without stale SW caches.
   if (isLocalDev) {
     event.respondWith(
       fetch(new Request(request, { cache: 'no-store' }))
@@ -114,6 +119,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Production uses cache-first for deterministic offline play, caching valid misses on demand.
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
       if (cachedResponse) {
