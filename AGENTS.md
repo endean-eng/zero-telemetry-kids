@@ -55,3 +55,4 @@ This repository is governed by strict architectural, security, and human-factors
 ## 4. Epistemic Synchronization (`TOKENME.txt`)
 
 * Whenever files are created, modified, or deleted, execute `python3 tokenme-sync.py` to synchronize structural line coordinates and Merkle `STATE_ROOT` hashes, and hydrate any `[AGENT_POPULATE_SYMBOLS]` markers before committing.
+* **ADR vs. Module Design Record Boundary (`ADR-004`):** Reserve `docs/decisions/ADR-*.md` strictly for cross-cutting architectural decisions governing the PWA shell, security/offline posture, or `>= 2` modules. Document single-game physics, layout, and playtest postmortems in a single living file per module at `docs/foundry/games/<ID>_<slug>.md` (updated in place rather than minting new ADRs).

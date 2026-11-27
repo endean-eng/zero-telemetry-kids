@@ -169,8 +169,8 @@ zero-telemetry-kids/
 ├── manifest.json              # Standalone landscape PWA manifest
 ├── sw.js                      # 100% pre-cached offline Service Worker (v19)
 ├── docs/
-│   ├── decisions/             # Architecture Decision Records (ADR-001, ADR-003, ADR-004, ADR-005)
-│   └── foundry/               # Visual primitives & Montessori module specifications
+│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003, ADR-004)
+│   └── foundry/               # Visual primitives, Montessori queue, & games/ living module design records
 └── src/
     ├── app.js                 # Core launcher, AudioContext synth, & SpeechSynthesis wrapper
     ├── install-helper.js      # OS-aware Android (beforeinstallprompt) & iOS install banner
