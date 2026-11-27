@@ -21,6 +21,16 @@
 - `export default class BarnShapeSortGame` -> Montessori sensorial shape-and-color barn sorting mini-game using ZTK_PALETTE tokens.
 - `const speakPrompt = () =>` -> No docstring summary
 
+## src/games/bulldozer-quarry-push.js
+- `export default class BulldozerQuarryPushGame` -> Top-down quarry bulldozer mini-game with fixed virtual joystick steering and ADR-003 dual-coded sorting.
+- `const onRepeat = (e) =>` -> Replays the current stage instruction voiceover on tap.
+- `const onLevel = (e) =>` -> Cycles between Stage 1, Stage 2, and Stage 3 and resets the joystick state.
+- `const onPointerDown = (e) =>` -> Captures the primary pointerId inside the bottom-left joystick zone while ignoring palm rests.
+- `const onPointerMove = (e) =>` -> Updates virtual joystick deflection exclusively for the latched pointerId.
+- `const onPointerUp = (e) =>` -> Releases the latched joystick pointerId and recenters the thumb knob on lift or cancel.
+- `const onKeyDown = (e) =>` -> Tracks arrow and WASD key presses for desktop keyboard steering parity.
+- `const onKeyUp = (e) =>` -> Clears arrow and WASD key flags on release so keyboard steering decays smoothly.
+
 ## src/games/hay-bale-bounce.js
 - `export default class HayBaleBounceGame` -> Cooperative barn-loft crop-bouncing paddle mini-game using ZTK_PALETTE tokens.
 - `const movePaddleToClientX = (clientX) =>` -> No docstring summary

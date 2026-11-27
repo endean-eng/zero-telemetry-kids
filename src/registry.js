@@ -139,5 +139,25 @@ export const GAME_REGISTRY = [
       '</g>' +
       '</svg>',
     loader: () => import('./games/tractor-hill-hauler.js')
+  },
+  {
+    id: 'bulldozer-quarry-push',
+    title: 'Quarry Dozer Push',
+    category: 'Action & Physics',
+    ageBracket: '3-6 yrs',
+    accentColor: ZTK_PALETTE.SUN_YELLOW,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<circle cx="74" cy="48" r="12" fill="#94a3b8" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="14" y="20" width="38" height="10" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>' +
+      '<rect x="14" y="66" width="38" height="10" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>' +
+      '<rect x="16" y="28" width="34" height="40" rx="6" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="22" y="36" width="20" height="24" rx="4" fill="#fef9c3" stroke="#0f172a" stroke-width="3"/>' +
+      '<line x1="50" y1="34" x2="58" y2="34" stroke="#475569" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="50" y1="62" x2="58" y2="62" stroke="#475569" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M62 20 L56 30 V66 L62 76" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M62 20 L56 30 V66 L62 76" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>',
+    loader: () => import('./games/bulldozer-quarry-push.js')
   }
 ];

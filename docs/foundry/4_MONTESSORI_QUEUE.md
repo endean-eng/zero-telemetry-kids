@@ -73,3 +73,17 @@ To compile any item below in a single pass, prompt the agent:
 * **Apparatus:** Montessori Sound Cylinders & Montessori Bells.
 * **Skill:** Auditory pitch discrimination and pairing.
 * **Mechanic:** Tap hay bales on the left to hear a Web Audio pentatonic pitch, then drag it to the hay bale on the right that plays the identical frequency.
+
+---
+
+## Kinematic Action & Intuitive Physics Queue (Track 3)
+
+### `K-05` — Quarry Dozer Push (`src/games/bulldozer-quarry-push.js`)
+* **Pedagogical & Motor Basis:** 2D directional vector mapping, heavy-equipment spatial planning, cardinality ($3\text{–}8$ items per wave), and ADR-003 dual-coded chromatic sorting.
+* **Target Age & Skill:** 3.0–6.0 yrs; single-thumb fixed virtual joystick steering with exponential momentum decay (`~220 ms` stop), multi-boulder concave blade pushing, obstacle navigation, and non-punitive color sorting.
+* **State Machine:**
+  1. Render a `1000 x 560` top-down construction earthworks arena bounded by a `52px` anti-pinning sloped earthen berm stand-off zone, a fixed bottom-left virtual joystick at `(135, 425)` (`168px` bezel, `230 x 230 px` palm-isolated capture zone, `14%` deadzone), and a `SUN_YELLOW` tracked bulldozer with a `116px` 3-circle concave moldboard blade.
+  2. Spawn a randomized wave of $N \in \{3, 4, 5, 6, 7, 8\}$ boulders placed via clearance-checked rejection sampling (excluding joystick, HUD, dozer spawn, pit rims, obstacles, and neighbor boulders).
+  3. **Stage 1 (`Clear Lot`):** Push $N$ neutral boulders into 1 large quarry pit (`r = 66px`, magnetic capture lip `r + 18px`) with ascending pentatonic chimes and spoken running count.
+  4. **Stage 2 (`Obstacles`):** Navigate around fixed concrete jersey barriers with smooth MTV sliding separation and throttled `playGentleThud()` feedback.
+  5. **Stage 3 (`Color Sort`):** Push dual-coded `BARN_RED` (Heart emblem) and `SKY_BLUE` (Water-Drop emblem) boulders into matching `ZTK_DUAL_CUES` quarry pits; wrong-pit entries gently pop back onto the dirt pad (`110 px/s` radial impulse) with `playGentleThud()` and a spoken hint.
