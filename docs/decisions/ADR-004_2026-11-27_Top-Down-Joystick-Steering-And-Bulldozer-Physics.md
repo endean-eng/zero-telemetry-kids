@@ -1,7 +1,7 @@
 <!-- Target Path: docs/decisions/ADR-004_2026-11-27_Top-Down-Joystick-Steering-And-Bulldozer-Physics.md -->
 # ADR-004: Top-Down Fixed Virtual Joystick Steering, Inertia Decay, and Anti-Pinning Bulldozer Physics
 
-* **Status:** Proposed
+* **Status:** Implemented
 * **Date:** 2026-11-27
 * **Author:** Elijah N. Dean, BSME (`endean-eng` / Dean Innovative Design LLC)
 * **Target Specification:** Zero Telemetry Kids (ZTK) Action & Physics Module `K-05`

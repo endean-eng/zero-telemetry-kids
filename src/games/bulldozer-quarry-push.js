@@ -35,7 +35,7 @@ const SAFE_FALLBACK_POINTS = [
   { x: 615, y: 185 },
   { x: 390, y: 450 },
   { x: 660, y: 285 },
-  { x: 405, y: 295 },
+  { x: 310, y: 265 },
   { x: 660, y: 445 },
   { x: 530, y: 270 },
   { x: 235, y: 210 },
@@ -76,6 +76,7 @@ export default class BulldozerQuarryPushGame {
     this.worldWidth = 1000;
     this.worldHeight = 560;
     this.bounds = { minX: 68, maxX: 932, minY: 118, maxY: 512 };
+    this.controlPadRect = { x: 0, y: 304, width: 252, height: 260 };
     this.bermWidth = 52;
 
     this.level = 1;
@@ -90,6 +91,7 @@ export default class BulldozerQuarryPushGame {
     this.dozerSpeed = 0;
     this.dozerMaxSpeed = 215;
     this.dozerTurnRate = 6.0;
+    this.isReversing = false;
     this.treadOffset = 0;
     this.lastThudTime = 0;
     this.lastHintTime = 0;
@@ -207,9 +209,10 @@ export default class BulldozerQuarryPushGame {
           label: 'QUARRY PIT'
         }
       ];
+      // Slim 34x96 barriers leave >= 106px top/bottom perimeter lanes so the 68px dozer never wedges.
       this.obstacles = [
-        { id: 'bar-1', x: 468, y: 146, width: 44, height: 146 },
-        { id: 'bar-2', x: 582, y: 332, width: 44, height: 146 }
+        { id: 'bar-1', x: 390, y: 224, width: 34, height: 96 },
+        { id: 'bar-2', x: 590, y: 310, width: 34, height: 96 }
       ];
     } else {
       this.pits = [
@@ -232,9 +235,10 @@ export default class BulldozerQuarryPushGame {
           label: 'BLUE PIT'
         }
       ];
+      // Staggered barriers preserve >= 118px clearance from both Stage 3 pits and open perimeter lanes.
       this.obstacles = [
-        { id: 'bar-1', x: 468, y: 148, width: 44, height: 142 },
-        { id: 'bar-2', x: 576, y: 330, width: 44, height: 142 }
+        { id: 'bar-1', x: 405, y: 224, width: 34, height: 96 },
+        { id: 'bar-2', x: 585, y: 310, width: 34, height: 96 }
       ];
     }
   }
@@ -321,6 +325,7 @@ export default class BulldozerQuarryPushGame {
     this.dozerY = 380;
     this.dozerHeading = 0;
     this.dozerSpeed = 0;
+    this.isReversing = false;
     this.clearedCount = 0;
     this.waveCelebrating = false;
 
@@ -485,6 +490,7 @@ export default class BulldozerQuarryPushGame {
         this.joyNormX = 0;
         this.joyNormY = 0;
         this.joyMag = 0;
+        this.isReversing = false;
         this.audio.playSuccessChord();
         this._configureStageLayout();
         this.renderStage();
@@ -586,7 +592,22 @@ export default class BulldozerQuarryPushGame {
     }
   }
 
-  // Direct-heading steering avoids tank-control inversion when the dozer faces downward.
+  _wrapAngle(angle) {
+    return Math.atan2(Math.sin(angle), Math.cos(angle));
+  }
+
+  // Projects a point onto segment AB in local space for continuous moldboard collision.
+  _closestPointOnSegment(px, py, ax, ay, bx, by) {
+    const abx = bx - ax;
+    const aby = by - ay;
+    const lenSq = abx * abx + aby * aby;
+    if (lenSq <= 0.0001) {
+      return { x: ax, y: ay };
+    }
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+    return { x: ax + t * abx, y: ay + t * aby };
+  }
+
   _updateDozerKinematics(dt) {
     let dx = 0;
     let dy = 0;
@@ -607,42 +628,62 @@ export default class BulldozerQuarryPushGame {
       }
     }
 
-    if (mag > this.joyDeadzone) {
-      const u = Math.max(0, Math.min(1, (mag - this.joyDeadzone) / 0.86));
-      const desiredHeading = Math.atan2(dy, dx);
-      const diff = desiredHeading - this.dozerHeading;
-      const deltaTheta = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const maxTurn = this.dozerTurnRate * dt;
+    // 10-deg hysteresis deadband around the +/-50 deg rear cone prevents gear chatter when backing out.
+    const REV_ENTER_RAD = (130 * Math.PI) / 180;
+    const REV_EXIT_RAD = (120 * Math.PI) / 180;
+    const V_MAX = 215;
+    const OMEGA_FWD = 6.0;
+    const OMEGA_REV = 3.8;
 
-      if (Math.abs(deltaTheta) <= maxTurn) {
-        this.dozerHeading = desiredHeading;
-      } else {
-        this.dozerHeading += Math.sign(deltaTheta) * maxTurn;
+    if (mag > 0.14) {
+      const throttle = Math.max(0, Math.min(1, (mag - 0.14) / 0.86));
+      const desiredHeading = Math.atan2(dy, dx);
+      const deltaTheta = this._wrapAngle(desiredHeading - this.dozerHeading);
+      const absDelta = Math.abs(deltaTheta);
+
+      if (!this.isReversing && absDelta > REV_ENTER_RAD) {
+        this.isReversing = true;
+      } else if (this.isReversing && absDelta < REV_EXIT_RAD) {
+        this.isReversing = false;
       }
 
-      const vTarget = u * this.dozerMaxSpeed * Math.max(0.25, Math.cos(deltaTheta));
-      this.dozerSpeed += (vTarget - this.dozerSpeed) * (1 - Math.exp(-14.0 * dt));
+      let vTarget = 0;
+      if (this.isReversing) {
+        const rearDelta = this._wrapAngle(desiredHeading + Math.PI - this.dozerHeading);
+        const maxStep = OMEGA_REV * dt;
+        const step = Math.max(-maxStep, Math.min(maxStep, rearDelta));
+        this.dozerHeading = this._wrapAngle(this.dozerHeading + step);
+        vTarget = -throttle * (V_MAX * 0.68) * Math.max(0.35, Math.cos(rearDelta));
+      } else {
+        const maxStep = OMEGA_FWD * dt;
+        const step = Math.max(-maxStep, Math.min(maxStep, deltaTheta));
+        this.dozerHeading = this._wrapAngle(this.dozerHeading + step);
+        vTarget = throttle * V_MAX * Math.max(0.25, Math.cos(deltaTheta));
+      }
+
+      const blend = 1 - Math.exp(-12.0 * dt);
+      this.dozerSpeed += (vTarget - this.dozerSpeed) * blend;
     } else {
-      this.dozerSpeed = this.dozerSpeed * Math.exp(-9.5 * dt);
+      this.dozerSpeed *= Math.exp(-9.5 * dt);
       if (Math.abs(this.dozerSpeed) < 4) {
         this.dozerSpeed = 0;
+        this.isReversing = false;
       }
     }
 
     this.dozerX += Math.cos(this.dozerHeading) * this.dozerSpeed * dt;
     this.dozerY += Math.sin(this.dozerHeading) * this.dozerSpeed * dt;
-
     this.treadOffset = (this.treadOffset + this.dozerSpeed * dt * 0.45) % 24;
 
-    this.dozerX = Math.max(92, Math.min(908, this.dozerX));
-    this.dozerY = Math.max(138, Math.min(492, this.dozerY));
+    const dozerR = 34;
+    this.dozerX = Math.max(this.bounds.minX + dozerR, Math.min(this.bounds.maxX - dozerR, this.dozerX));
+    this.dozerY = Math.max(this.bounds.minY + dozerR, Math.min(this.bounds.maxY - dozerR, this.dozerY));
 
-    if (this.dozerX < 235 && this.dozerY > 325) {
-      if (235 - this.dozerX < this.dozerY - 325) {
-        this.dozerX = 235;
-      } else {
-        this.dozerY = 325;
-      }
+    // Enforce 1:1 collision against the notched bottom-left Operator Control Pad so no phantom wall exists.
+    const padMtv = this._resolveCircleAABB(this.dozerX, this.dozerY, dozerR, this.controlPadRect);
+    if (padMtv) {
+      this.dozerX += padMtv.nx * padMtv.overlap;
+      this.dozerY += padMtv.ny * padMtv.overlap;
     }
 
     for (let i = 0; i < this.pits.length; i++) {
@@ -660,7 +701,7 @@ export default class BulldozerQuarryPushGame {
     }
 
     for (let i = 0; i < this.obstacles.length; i++) {
-      const mtv = this._resolveCircleAABB(this.dozerX, this.dozerY, 34, this.obstacles[i]);
+      const mtv = this._resolveCircleAABB(this.dozerX, this.dozerY, dozerR, this.obstacles[i]);
       if (mtv) {
         this.dozerX += mtv.nx * mtv.overlap;
         this.dozerY += mtv.ny * mtv.overlap;
@@ -668,21 +709,22 @@ export default class BulldozerQuarryPushGame {
     }
   }
 
-  // Models the concave moldboard as 3 circles plus 52px berm repulsion so boulders never pin against walls.
   _resolveBladeAndBoulderPhysics(dt) {
     const fx = Math.cos(this.dozerHeading);
     const fy = Math.sin(this.dozerHeading);
     const nx = -fy;
     const ny = fx;
 
-    const colliders = [
-      { x: this.dozerX + 44 * fx, y: this.dozerY + 44 * fy, r: 24, isBlade: true },
-      { x: this.dozerX + 56 * fx - 38 * nx, y: this.dozerY + 56 * fy - 38 * ny, r: 20, isBlade: true },
-      { x: this.dozerX + 56 * fx + 38 * nx, y: this.dozerY + 56 * fy + 38 * ny, r: 20, isBlade: true },
-      { x: this.dozerX, y: this.dozerY, r: 34, isBlade: false }
+    // 3 continuous local-space segments match the rendered SVG U-cup moldboard to prevent sideways kickout.
+    const bladeSegments = [
+      { ax: 40, ay: -34, bx: 40, by: 34 },
+      { ax: 64, ay: -56, bx: 40, by: -34 },
+      { ax: 40, ay: 34, bx: 64, by: 56 }
     ];
+    const bladeHalfThick = 5;
 
-    const decay = Math.exp(-4.8 * dt);
+    // Heavy gravel rolling friction ensures boulders settle promptly when released.
+    const decay = Math.exp(-8.5 * dt);
     for (let i = 0; i < this.boulders.length; i++) {
       const b = this.boulders[i];
       if (b.captured) continue;
@@ -707,31 +749,63 @@ export default class BulldozerQuarryPushGame {
         const b = this.boulders[i];
         if (b.captured) continue;
 
-        for (let c = 0; c < colliders.length; c++) {
-          const col = colliders[c];
-          const dx = b.x - col.x;
-          const dy = b.y - col.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = b.r + col.r;
-          if (dist < minDist) {
-            const cnx = dist > 0.001 ? dx / dist : fx;
-            const cny = dist > 0.001 ? dy / dist : fy;
-            const overlap = minDist - dist;
-            b.x += cnx * overlap;
-            b.y += cny * overlap;
+        const relX = b.x - this.dozerX;
+        const relY = b.y - this.dozerY;
+        let lx = relX * fx + relY * fy;
+        let ly = relX * nx + relY * ny;
+        let hitBlade = false;
+        const minDist = b.r + bladeHalfThick;
 
-            const pushSpeed = Math.max(95, this.dozerSpeed * 1.08);
-            if (col.isBlade) {
-              const pocketX = this.dozerX + 50 * fx;
-              const pocketY = this.dozerY + 50 * fy;
-              const latOffset = (b.x - pocketX) * nx + (b.y - pocketY) * ny;
-              b.vx = fx * pushSpeed - nx * latOffset * 1.8;
-              b.vy = fy * pushSpeed - ny * latOffset * 1.8;
-            } else {
-              b.vx = cnx * pushSpeed * 0.85;
-              b.vy = cny * pushSpeed * 0.85;
-            }
+        for (let s = 0; s < bladeSegments.length; s++) {
+          const seg = bladeSegments[s];
+          const cp = this._closestPointOnSegment(lx, ly, seg.ax, seg.ay, seg.bx, seg.by);
+          const sdx = lx - cp.x;
+          const sdy = ly - cp.y;
+          const dist = Math.hypot(sdx, sdy);
+          if (dist < minDist) {
+            const lnx = dist > 0.0001 ? sdx / dist : 1;
+            const lny = dist > 0.0001 ? sdy / dist : 0;
+            const overlap = minDist - dist;
+            lx += lnx * overlap;
+            ly += lny * overlap;
+            hitBlade = true;
           }
+        }
+
+        if (hitBlade) {
+          b.x = this.dozerX + lx * fx + ly * nx;
+          b.y = this.dozerY + lx * fy + ly * ny;
+        }
+
+        // Pocket grip damps lateral slip and gently centers boulders during turns so clusters stay cradled.
+        const inPocket = hitBlade || (lx >= 36 && lx <= 74 && Math.abs(ly) <= 52);
+        if (inPocket && this.dozerSpeed > 8) {
+          let vlx = b.vx * fx + b.vy * fy;
+          let vly = b.vx * nx + b.vy * ny;
+          const pushSpeed = Math.max(88, this.dozerSpeed * 1.06);
+          vlx = Math.max(vlx, pushSpeed);
+          vly = vly * 0.22 - ly * 1.4;
+          b.vx = vlx * fx + vly * nx;
+          b.vy = vlx * fy + vly * ny;
+        } else if (hitBlade) {
+          const pushBack = Math.max(50, Math.abs(this.dozerSpeed) * 0.7);
+          b.vx = fx * pushBack;
+          b.vy = fy * pushBack;
+        }
+
+        const cdx = b.x - this.dozerX;
+        const cdy = b.y - this.dozerY;
+        const cDist = Math.hypot(cdx, cdy);
+        const cMin = b.r + 34;
+        if (cDist < cMin) {
+          const cnx = cDist > 0.0001 ? cdx / cDist : -fx;
+          const cny = cDist > 0.0001 ? cdy / cDist : -fy;
+          const cOverlap = cMin - cDist;
+          b.x += cnx * cOverlap;
+          b.y += cny * cOverlap;
+          const bumpSpeed = Math.max(60, Math.abs(this.dozerSpeed) * 0.75);
+          b.vx = cnx * bumpSpeed;
+          b.vy = cny * bumpSpeed;
         }
       }
 
@@ -798,9 +872,26 @@ export default class BulldozerQuarryPushGame {
         if (b.y > bottomBerm) {
           b.vy -= (b.y - bottomBerm) * 14 * subDt;
         }
-        if (b.x < 265 && b.y > 300) {
-          b.vx += (265 - b.x) * 14 * subDt;
-          b.vy -= (b.y - 300) * 14 * subDt;
+
+        // Match notched Operator Control Pad AABB and apply 52px soft repulsion so boulders never pin on the curb.
+        const padMtv = this._resolveCircleAABB(b.x, b.y, b.r, this.controlPadRect);
+        if (padMtv) {
+          b.x += padMtv.nx * padMtv.overlap;
+          b.y += padMtv.ny * padMtv.overlap;
+        }
+        const padRight = this.controlPadRect.x + this.controlPadRect.width;
+        const padTop = this.controlPadRect.y;
+        if (b.x < padRight + this.bermWidth && b.y > padTop - this.bermWidth) {
+          const distRight = Math.max(0, b.x - padRight);
+          const distTop = Math.max(0, padTop - b.y);
+          if (distRight < this.bermWidth && b.y >= padTop - 6) {
+            const push = ((this.bermWidth - distRight) / this.bermWidth) * 190 * subDt;
+            b.vx += push;
+          }
+          if (distTop < this.bermWidth && b.x <= padRight + 6) {
+            const push = ((this.bermWidth - distTop) / this.bermWidth) * 190 * subDt;
+            b.vy -= push;
+          }
         }
 
         if (b.x < this.bounds.minX + b.r) {
@@ -934,9 +1025,9 @@ export default class BulldozerQuarryPushGame {
 
   _buildObstacleSvg(obs) {
     const cx = obs.x + obs.width / 2;
-    const s1 = obs.y + 24;
-    const s2 = obs.y + 68;
-    const s3 = obs.y + 112;
+    const s1 = obs.y + 18;
+    const s2 = obs.y + 42;
+    const s3 = obs.y + 66;
     return (
       '<g>' +
       '<rect x="' + obs.x + '" y="' + obs.y + '" width="' + obs.width + '" height="' + obs.height + '" rx="12" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="4"/>' +
@@ -976,8 +1067,8 @@ export default class BulldozerQuarryPushGame {
       '<circle cx="14" cy="-8" r="4" fill="#1e293b"/>' +
       '<rect x="-24" y="-18" width="24" height="36" rx="7" fill="' + ZTK_TINTS.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
       '<circle cx="-12" cy="0" r="9" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="2.5"/>' +
-      '<path d="M58 -56 L42 -32 V32 L58 56" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M58 -56 L42 -32 V32 L58 56" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+      '<path d="M64 -56 L40 -34 V34 L64 56" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M64 -56 L40 -34 V34 L64 56" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
     );
   }
 
@@ -1001,6 +1092,9 @@ export default class BulldozerQuarryPushGame {
     );
   }
 
+  /**
+   * Renders the notched L-shaped quarry arena, raised Operator Control Pad, pits, obstacles, and dozer DOM.
+   */
   renderStage() {
     let levelBtnLabel = '\u2605 Stage 1: Clear Lot';
     if (this.level === 2) {
@@ -1067,13 +1161,13 @@ export default class BulldozerQuarryPushGame {
       '  </div>' +
       '  <svg class="bqp-world-svg" id="bqp-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">' +
       '    <rect x="-500" y="-300" width="2000" height="1160" fill="#b48a5a" />' +
-      '    <rect x="44" y="96" width="912" height="438" rx="36" fill="#78350f" stroke="#0f172a" stroke-width="5" />' +
-      '    <rect x="56" y="107" width="888" height="416" rx="30" fill="#92400e" />' +
-      '    <rect x="68" y="118" width="864" height="394" rx="24" fill="#d6b384" stroke="#0f172a" stroke-width="4" />' +
+      '    <path d="M 56 88 H 944 Q 964 88 964 108 V 522 Q 964 542 944 542 H 264 Q 244 542 244 522 V 324 Q 244 304 224 304 H 56 Q 36 304 36 284 V 108 Q 36 88 56 88 Z" fill="#78350f" stroke="#0f172a" stroke-width="5" />' +
+      '    <path d="M 68 102 H 932 Q 948 102 948 118 V 510 Q 948 526 932 526 H 266 Q 250 526 250 510 V 320 Q 250 303 232 303 H 68 Q 52 303 52 287 V 118 Q 52 102 68 102 Z" fill="#92400e" />' +
+      '    <path d="M 82 118 H 918 Q 932 118 932 132 V 498 Q 932 512 918 512 H 268 Q 254 512 254 498 V 318 Q 254 302 238 302 H 82 Q 68 302 68 288 V 132 Q 68 118 82 118 Z" fill="#d6b384" stroke="#0f172a" stroke-width="4" />' +
       '    <line x1="140" y1="210" x2="680" y2="210" stroke="#c29b68" stroke-width="4" stroke-linecap="round" />' +
-      '    <line x1="180" y1="315" x2="660" y2="315" stroke="#c29b68" stroke-width="4" stroke-linecap="round" />' +
-      '    <line x1="270" y1="420" x2="680" y2="420" stroke="#c29b68" stroke-width="4" stroke-linecap="round" />' +
-      '    <rect x="120" y="170" width="760" height="290" rx="18" fill="none" stroke="#b48a5a" stroke-width="3" stroke-dasharray="10 8" />' +
+      '    <line x1="295" y1="315" x2="660" y2="315" stroke="#c29b68" stroke-width="4" stroke-linecap="round" />' +
+      '    <line x1="295" y1="420" x2="680" y2="420" stroke="#c29b68" stroke-width="4" stroke-linecap="round" />' +
+      '    <path d="M 128 168 H 872 Q 884 168 884 180 V 450 Q 884 462 872 462 H 316 Q 304 462 304 450 V 266 Q 304 252 290 252 H 128 Q 116 252 116 240 V 180 Q 116 168 128 168 Z" fill="none" stroke="#b48a5a" stroke-width="3" stroke-dasharray="10 8" />' +
       '    <g id="bqp-pits-layer">' +
       pitsHtml +
       '    </g>' +
@@ -1089,6 +1183,14 @@ export default class BulldozerQuarryPushGame {
       this._buildDozerSvg() +
       '    </g>' +
       '    <g id="bqp-particles-layer"></g>' +
+      '    <g id="bqp-control-pad-layer">' +
+      '      <rect x="24" y="318" width="212" height="224" rx="26" fill="#334155" stroke="#0f172a" stroke-width="5" />' +
+      '      <rect x="34" y="328" width="192" height="204" rx="20" fill="#1e293b" stroke="#475569" stroke-width="2.5" />' +
+      '      <circle cx="48" cy="342" r="5" fill="#64748b" />' +
+      '      <circle cx="212" cy="342" r="5" fill="#64748b" />' +
+      '      <circle cx="48" cy="518" r="5" fill="#64748b" />' +
+      '      <circle cx="212" cy="518" r="5" fill="#64748b" />' +
+      '    </g>' +
       '    <g id="bqp-joystick-layer">' +
       this._buildJoystickSvg() +
       '    </g>' +
