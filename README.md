@@ -167,9 +167,9 @@ zero-telemetry-kids/
 ├── roadmap.md                 # Phased implementation roadmap & Montessori seed queue
 ├── index.html                 # Strict-CSP PWA shell & Dual-Corner Parent Gate
 ├── manifest.json              # Standalone landscape PWA manifest
-├── sw.js                      # 100% pre-cached offline Service Worker (v19)
+├── sw.js                      # 100% pre-cached offline Service Worker (v23)
 ├── docs/
-│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003, ADR-004)
+│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003, ADR-004, ADR-005)
 │   └── foundry/               # Visual primitives, Montessori queue, & games/ living module design records
 └── src/
     ├── app.js                 # Core launcher, AudioContext synth, & SpeechSynthesis wrapper

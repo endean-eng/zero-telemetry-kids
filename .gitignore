@@ -1,5 +1,6 @@
 # Agentic Internal Decisions & Ephemeral State
 .agents/decisions-internal/
+.agents/inbox/archive/
 .agents/PLAN.md
 .agents/context/.active-role
 

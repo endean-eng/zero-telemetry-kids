@@ -16,6 +16,16 @@
 - `const tick = (now) =>` -> Updates the parent-gate SVG stroke-dashoffset each frame until GATE_HOLD_MS (2000ms) completes.
 - `const releaseCorner = (e) =>` -> Clears the latched corner pointerId when either corner pointer lifts or cancels.
 
+## src/games/barn-color-tablets.js
+- `function shuffle(arr)` -> Returns a shallow Fisher-Yates shuffled copy of an array for unbiased color bag draws.
+- `function shuffleNonMonotonic(items)` -> Shuffles Stage 2 swatches while rejecting already-sorted ascending or descending orderings.
+- `export default class BarnColorTabletsGame` -> Montessori Sensorial Color Tablets mini-game implementing Color Box 2 pairing and Color Box 3 luminance grading.
+- `const tick = (now) =>` -> Advances a single animation frame toward normalized completion while respecting unmount cancellation.
+- `const onRepeat = (e) =>` -> Replays the spoken instruction for the active stage when the Hear Hint button is tapped.
+- `const onLevelToggle = (e) =>` -> Toggles between Stage 1 (Color Pairs) and Stage 2 (Light to Dark) and resets active drag state.
+- `const onPointerMove = (e) =>` -> Translates the latched pointerId into clamped 1000x560 SVG coordinates during a drag.
+- `const onPointerUp = (e) =>` -> Releases the latched pointerId on lift or cancel and evaluates drop target alignment.
+
 ## src/games/barn-shape-sort.js
 - `function shuffle(arr)` -> No docstring summary
 - `export default class BarnShapeSortGame` -> Montessori sensorial shape-and-color barn sorting mini-game using ZTK_PALETTE tokens.
@@ -31,6 +41,15 @@
 - `const onKeyDown = (e) =>` -> Tracks arrow and WASD key presses for desktop keyboard steering parity.
 - `const onKeyUp = (e) =>` -> Clears arrow and WASD key flags on release so keyboard steering decays smoothly.
 
+## src/games/grain-cart-spindles.js
+- `function shuffle(arr)` -> Returns a shallow Fisher-Yates shuffled copy of an array for unbiased round deck and Stage 2 cart draws.
+- `export default class GrainCartSpindlesGame` -> Montessori Numeracy Spindle Box mini-game teaching Zero and exact-pool multi-bin Control of Error.
+- `const tick = (now) =>` -> Advances a single animation frame toward normalized completion while respecting unmount cancellation.
+- `const onRepeat = (e) =>` -> Replays the spoken instruction for the active stage when the Hear Hint button is tapped.
+- `const onLevelToggle = (e) =>` -> Toggles between Stage 1 (Meet Zero) and Stage 2 (Shuffled Zero) and resets active drag state.
+- `const onPointerMove = (e) =>` -> Translates the latched pointerId into clamped 1000x560 SVG coordinates during a drag.
+- `const onPointerUp = (e) =>` -> Releases the latched pointerId on lift or cancel and evaluates cart or trough placement.
+
 ## src/games/hay-bale-bounce.js
 - `export default class HayBaleBounceGame` -> Cooperative barn-loft crop-bouncing paddle mini-game using ZTK_PALETTE tokens.
 - `const movePaddleToClientX = (clientX) =>` -> No docstring summary
@@ -40,6 +59,16 @@
 - `const onKeyDown = (e) =>` -> No docstring summary
 - `const onKeyUp = (e) =>` -> No docstring summary
 
+## src/games/hay-bale-seriation.js
+- `function shuffle(arr)` -> Returns a shallow Fisher-Yates shuffled copy of an array for unbiased staging layouts.
+- `function shuffleNonMonotonic(items)` -> Shuffles staging pieces while rejecting already-sorted ascending or descending orderings.
+- `export default class HayBaleSeriationGame` -> Montessori Sensorial Hay Bale Seriation mini-game enforcing uniform round finish and bottom-up control of error.
+- `const tick = (now) =>` -> Advances a single animation frame toward normalized completion while respecting unmount cancellation.
+- `const onRepeat = (e) =>` -> Replays the spoken instruction for the active stage when the Hear Hint button is tapped.
+- `const onLevelToggle = (e) =>` -> Toggles between Stage 1 (Guided Stack) and Stage 2 (Free Seriation) and resets active drag state.
+- `const onPointerMove = (e) =>` -> Translates the latched pointerId into clamped 1000x560 SVG coordinates during a drag.
+- `const onPointerUp = (e) =>` -> Releases the latched pointerId on lift or cancel and evaluates flatbed column placement.
+
 ## src/games/pasture-fence-hopper.js
 - `export default class PastureFenceHopperGame` -> One-tap sheep fence-jumping mini-game with ZTK_PALETTE foregrounds and Open Biome skies.
 - `const handleStageTap = (e) =>` -> No docstring summary
@@ -48,6 +77,15 @@
 ## src/games/phonics-bubble-pop.js
 - `function shuffle(arr)` -> No docstring summary
 - `export default class PhonicsBubblePopGame` -> Montessori language phonics bubble-popping mini-game using ZTK_PALETTE tokens.
+
+## src/games/silo-cylinder-fit.js
+- `function shuffle(arr)` -> Returns a shallow Fisher-Yates shuffled copy of an array for unbiased round layouts.
+- `export default class SiloCylinderFitGame` -> Montessori Sensorial Knobbed Cylinders mini-game enforcing uniform round finish and physical Control of Error.
+- `const tick = (now) =>` -> No docstring summary
+- `const onRepeat = (e) =>` -> No docstring summary
+- `const onLevelToggle = (e) =>` -> No docstring summary
+- `const onPointerMove = (e) =>` -> No docstring summary
+- `const onPointerUp = (e) =>` -> No docstring summary
 
 ## src/games/sprinkler-sprout-defense.js
 - `export default class SprinklerSproutDefenseGame` -> Sprinkler sprout-watering mini-game with ZTK_PALETTE tokens and Stage 2 ZTK_DUAL_CUES emblems.

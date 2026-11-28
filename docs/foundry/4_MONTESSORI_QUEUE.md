@@ -41,23 +41,38 @@ To compile any item below in a single pass, prompt the agent:
 
 ### `M-01` — Silo & Pin Cylinder Fit (`src/games/silo-cylinder-fit.js`)
 * **Apparatus:** Montessori Knobbed Cylinders (Blocks 1–3).
-* **Skill:** Visual discrimination of diameter and height; 1-to-1 dimensional matching.
-* **Mechanic:** 4 corrugated grain silos or machinery hitch pins of graduated widths/heights must be dragged into their exact matching concrete foundation sockets.
+* **Skill:** Visual discrimination of diameter and height; 1-to-1 dimensional matching with physical Control of Error.
+* **Mechanic:**
+  1. Render a `1000 x 560` foundation socket bench (`BENCH_DATUM_Y = 225`, `SLOT_X = [205, 402, 598, 795]`) and bottom staging tray (`TRAY_BASELINE_Y = 510`).
+  2. **Stage 1 (`Width Fit`):** 4 constant-height cylinders (`h = 112`) with Weber-ratio graduated diameters (`w in [44, 64, 88, 116]`, $\ge 25\%$ steps) ordered monotonically across the bench.
+  3. **Stage 2 (`Width & Height`):** Simultaneous inverse width-to-height progression (`[(44, 134), (66, 108), (90, 86), (116, 66)]`) shuffled across all 4 foundation sockets.
+  4. **Isolation of Quality & Ergonomics:** All 4 cylinders share an identical color finish within each round (alternating Corrugated Grain Silos and Machinery Hitch Pins across rounds), include a `120 x 155` invisible hitbox expansion, and enforce a 5-branch physical Control of Error state machine (exact match flush datum seating at `225 + depth`, too-wide rim-bump rattle, too-narrow loose angular wobble, height-mismatch datum alert, and open-air gentle return).
 
 ### `M-02` — Barn Stall Color Tablets (`src/games/barn-color-tablets.js`)
-* **Apparatus:** Montessori Color Tablets (Box 1 Primary & Box 2 Secondary).
-* **Skill:** Chromatic pairing and color vocabulary.
-* **Mechanic:** Pair 4 colored tractors or harvest crates into matching painted barn stalls with spoken color confirmation.
+* **Apparatus:** Montessori Color Tablets (Box 2 Chromatic Pairing & Box 3 Single-Hue Luminance Grading).
+* **Skill:** Chromatic pairing, color vocabulary, and single-hue lightness seriation (`Lightest` to `Darkest`).
+* **Mechanic:**
+  1. Render a `1000 x 560` unified SVG farm workbench with an upper barn stall / luminance ledge zone and bottom wooden staging tray (`TRAY_Y = 444`), wrapping every wooden-framed color tablet in an oversized `148 x 136` world-unit invisible touch hitbox.
+  2. **Stage 1 (`Color Pairs` — Color Box 2):** Draw 4 distinct hues per round from all 6 canonical `ZTK_CORE_COLORS` using a non-repeating shuffle bag; pair wooden-framed tablets into gabled barn stalls (`STAGE1_X = [175, 392, 608, 825]`, `#ffffff` interior stall doors) with mandatory `ZTK_DUAL_CUES.renderEmblem()` icons and spoken color confirmation. Auto-promotes after 3 consecutive rounds.
+  3. **Stage 2 (`Light to Dark` — Color Box 3):** Order 5 precomputed monochromatic swatches of a single hue family (`Blue`, `Red`, `Green`, or `Purple`, spaced by $\Delta L^* \approx 16\text{–}18$ and anchored on `ZTK_PALETTE`) from `Lightest` (sun side) to `Darkest` (moon side) across 5 recessed wooden ledge slots (`STAGE2_X = [148, 324, 500, 676, 852]`) with directional Control of Error (`"closer to the sun"` vs. `"closer to the moon"`).
 
 ### `M-03` — Hay Bale Tower Seriation (`src/games/hay-bale-seriation.js`)
 * **Apparatus:** Montessori Pink Tower & Brown Stair.
-* **Skill:** Dimensional seriation (ordering from largest base to smallest peak).
-* **Mechanic:** Stack 5 graduated golden hay bales onto a flatbed trailer from widest (`200px`) at the bottom to narrowest (`84px`) at the top.
+* **Skill:** Dimensional seriation (ordering from widest base to narrowest peak) with uniform-finish Isolation of Quality.
+* **Mechanic:**
+  1. Render a unified `1000 x 560` SVG world with a left-side flatbed trailer (`cx = 275`, deck datum `y = 448`) inside `#hbs-rig-group` and a right-side vertical staging yard (`cx = 730`) holding pieces in a guaranteed non-sorted vertical shuffle.
+  2. **Stage 1 (`Guided Stack`):** 4 graduated tiers (`[(268, 66), (208, 60), (152, 54), (102, 48)]`, `y = 220..448`) with dashed pyramid silhouette guides and active-tier highlight. Auto-promotes to Stage 2 after 3 consecutive rounds.
+  3. **Stage 2 (`Free Seriation`):** 5 graduated tiers (`[(284, 62), (228, 56), (176, 50), (128, 46), (86, 42)]`, `y = 192..448`) stacked onto a bare flatbed deck with zero silhouette guides.
+  4. **Isolation of Quality & Control of Error:** Alternates uniform-finish Hay Bales (`ZTK_PALETTE.SUN_YELLOW`) and Excavator Buckets (`ZTK_PALETTE.PUMPKIN_ORANGE`) across rounds, wraps each piece in a non-overlapping `max(w + 36, 152) x 78` hitbox, accepts drops across the `[75, 475] x [110, 488]` flatbed column, and gives premature smaller pieces a `260 ms` wobble + `playGentleThud()` + spoken hint before returning to staging.
 
 ### `M-04` — Grain Cart Zero & Spindles (`src/games/grain-cart-spindles.js`)
-* **Apparatus:** Montessori Spindle Box (introducing the concept of `0` as an empty set).
-* **Skill:** Numeracy $0\text{–}5$ and understanding that `0` means leaving the cart empty.
-* **Mechanic:** 3 numbered grain carts (`0`, `1`, `2` or `2`, `0`, `3`) appear on screen; child loads the exact count of corn ears into each cart and taps the green checkmark when `0` is left empty.
+* **Apparatus:** Montessori Spindle Box (introducing the concept of `0` as an empty set and exact-pool remainder Control of Error).
+* **Skill:** Numeracy $0\text{–}4$, empty-set recognition (`0`), and simultaneous multi-bin distribution with self-correcting remainder math.
+* **Mechanic:**
+  1. Render a unified `1000 x 560` SVG rail yard with `4` (Stage 1) or `5` (Stage 2) coupled, uniform-finish numbered grain carts (`#gcs-train-group`, `y = 115..336`) above a wooden supply trough (`y = 362..534`) holding the **exact total sum** of loose corn ears or pumpkins ($S = \sum T_i$, $6 \le S \le 10$).
+  2. **Stage 1 (`Meet Zero`):** 4 carts ordered monotonically left-to-right with `0` always first (`[0, 1, 2, 3]`, `[0, 1, 2, 4]`, `[0, 1, 3, 4]`) and a subtle dashed `"EMPTY"` scaffold watermark above the `0` hopper. Auto-promotes after 3 consecutive rounds.
+  3. **Stage 2 (`Spindle Box`):** 5 carts in shuffled order (`[0, 1, 2, 3, 4]`, `[0, 1, 1, 2, 4]`, `[0, 1, 2, 2, 4]`, `[0, 1, 2, 3, 3]`) with the watermark removed so the child identifies `0` purely by its numeral placard in any position.
+  4. **Bi-Directional Drag & Exact-Pool Control of Error:** Dropping an item onto the `0` cart triggers a `240 ms` gentle horizontal rim-bounce, `playGentleThud()`, and `"Zero means empty! Leave zero empty!"` before returning to the trough. Non-zero carts allow overfilling (up to `6` visible fanned items) and bi-directional drag-out (`trough <-> cart` and `cart <-> cart`). Emptying the trough auto-evaluates the train: exact matches celebrate and roll the coupled train off-screen, while mismatches highlight overfilled (`PUMPKIN_ORANGE`) and underfilled (`SKY_BLUE`) cart placards with a spoken transfer cue without resetting progress.
 
 ### `M-05` — Tractor Sandpaper Letter Trace (`src/games/tractor-letter-trace.js`)
 * **Apparatus:** Montessori Sandpaper Letters (`s`, `m`, `a`, `t`, `c`, `p`).

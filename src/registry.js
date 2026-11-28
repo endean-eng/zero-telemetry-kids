@@ -159,5 +159,94 @@ export const GAME_REGISTRY = [
       '<path d="M62 20 L56 30 V66 L62 76" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg>',
     loader: () => import('./games/bulldozer-quarry-push.js')
+  },
+  {
+    id: 'silo-cylinder-fit',
+    title: 'Silo Cylinder Fit',
+    category: 'Montessori Sensorial',
+    ageBracket: '3-5 yrs',
+    accentColor: ZTK_PALETTE.PUMPKIN_ORANGE,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<rect x="10" y="70" width="76" height="14" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="16" y="38" width="14" height="32" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>' +
+      '<polygon points="14,38 23,24 32,38" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="36" y="32" width="20" height="38" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>' +
+      '<polygon points="34,32 46,18 58,32" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="62" y="26" width="24" height="44" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>' +
+      '<polygon points="60,26 74,12 88,26" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '</svg>',
+    loader: () => import('./games/silo-cylinder-fit.js')
+  },
+  {
+    id: 'barn-color-tablets',
+    title: 'Barn Color Tablets',
+    category: 'Montessori Sensorial',
+    ageBracket: '3-6 yrs',
+    accentColor: ZTK_PALETTE.PLUM_PURPLE,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<g transform="translate(26, 52) rotate(-18)">' +
+      '<rect x="-18" y="-26" width="36" height="52" rx="5" fill="#d6b384" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="-12" y="-22" width="24" height="44" rx="3" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '</g>' +
+      '<g transform="translate(48, 48)">' +
+      '<rect x="-18" y="-26" width="36" height="52" rx="5" fill="#d6b384" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="-12" y="-22" width="24" height="44" rx="3" fill="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '</g>' +
+      '<g transform="translate(70, 52) rotate(18)">' +
+      '<rect x="-18" y="-26" width="36" height="52" rx="5" fill="#d6b384" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="-12" y="-22" width="24" height="44" rx="3" fill="' + ZTK_PALETTE.SKY_BLUE + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '</g>' +
+      '</svg>',
+    loader: () => import('./games/barn-color-tablets.js')
+  },
+  {
+    id: 'hay-bale-seriation',
+    title: 'Hay Bale Seriation',
+    category: 'Montessori Sensorial',
+    ageBracket: '3-6 yrs',
+    accentColor: ZTK_PALETTE.SUN_YELLOW,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<rect x="10" y="64" width="76" height="10" rx="3" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<circle cx="26" cy="78" r="9" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="26" cy="78" r="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
+      '<circle cx="70" cy="78" r="9" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>' +
+      '<circle cx="70" cy="78" r="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '"/>' +
+      '<rect x="14" y="46" width="68" height="18" rx="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<line x1="32" y1="46" x2="32" y2="64" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<line x1="64" y1="46" x2="64" y2="64" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<rect x="24" y="30" width="48" height="16" rx="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<line x1="38" y1="30" x2="38" y2="46" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<line x1="58" y1="30" x2="58" y2="46" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<rect x="34" y="16" width="28" height="14" rx="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '</svg>',
+    loader: () => import('./games/hay-bale-seriation.js')
+  },
+  {
+    id: 'grain-cart-spindles',
+    title: 'Grain Cart Zero',
+    category: 'Montessori Numeracy',
+    ageBracket: '3-6 yrs',
+    accentColor: ZTK_PALETTE.BARN_RED,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<line x1="6" y1="74" x2="90" y2="74" stroke="#475569" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="42" y1="58" x2="54" y2="58" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="8" y="38" width="36" height="26" rx="4" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="17" y="42" width="18" height="18" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<text x="26" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">0</text>' +
+      '<circle cx="17" cy="68" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<circle cx="35" cy="68" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<ellipse cx="63" cy="30" rx="5" ry="11" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<ellipse cx="77" cy="30" rx="5" ry="11" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<rect x="52" y="38" width="36" height="26" rx="4" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<rect x="61" y="42" width="18" height="18" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<text x="70" y="56" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" font-family="system-ui, sans-serif">2</text>' +
+      '<circle cx="61" cy="68" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<circle cx="79" cy="68" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
+      '</svg>',
+    loader: () => import('./games/grain-cart-spindles.js')
   }
 ];
