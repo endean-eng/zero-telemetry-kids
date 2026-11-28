@@ -26,6 +26,24 @@
 - `const onPointerMove = (e) =>` -> Translates the latched pointerId into clamped 1000x560 SVG coordinates during a drag.
 - `const onPointerUp = (e) =>` -> Releases the latched pointerId on lift or cancel and evaluates drop target alignment.
 
+## src/games/barn-loft-climber.js
+- `function clamp(val, min, max)` -> Constrains a numeric value to an inclusive [min, max] range for shaft and input bounds.
+- `function numberToSpoken(n)` -> Converts a platform or cupola count into a toddler-friendly spoken word string.
+- `export default class BarnLoftClimberGame` -> Action & Physics vertical barn-loft platformer with Stage 1 auto-bounce and Stage 2 bilateral jump controls.
+- `const tick = (now) =>` -> Advances one clamped physics and SVG render frame while respecting unmount cancellation.
+- `const onRepeat = (e) =>` -> Replays the spoken instruction for the active stage when the Hear Hint button is tapped.
+- `const onLevelToggle = (e) =>` -> Toggles between Stage 1 (Auto-Bounce) and Stage 2 (Jump & Critters) and clears active pointer latches.
+- `const onRockerDown = (e) =>` -> Latches movePointerId on the bottom-left rocker pad so bilateral thumb input stays isolated from jump taps.
+- `const onRockerMove = (e) =>` -> Updates horizontal rocker direction continuously as the latched thumb slides across the pad centerline.
+- `const onRockerUp = (e) =>` -> Releases movePointerId and centers horizontal steering when the rocker thumb lifts or cancels.
+- `const onJumpDown = (e) =>` -> Latches jumpPointerId independently on the Stage 2 JUMP button and arms the 150ms jump buffer.
+- `const onJumpUp = (e) =>` -> Releases jumpPointerId when the right-thumb jump contact lifts or cancels.
+- `const onSvgDown = (e) =>` -> Latches slidePointerId on the Stage 1 SVG stage for direct-touch horizontal steering.
+- `const onSvgMove = (e) =>` -> Tracks the Stage 1 slide pointer in SVG world coordinates while ignoring secondary palm touches.
+- `const onSvgUp = (e) =>` -> Clears Stage 1 slide steering when the latched stage pointer lifts or cancels.
+- `const onKeyDown = (e) =>` -> Maps desktop arrow, WASD, and Space keys to horizontal movement and Stage 2 jump buffering.
+- `const onKeyUp = (e) =>` -> Clears desktop directional key flags on release so keyboard steering stops cleanly.
+
 ## src/games/barn-shape-sort.js
 - `function shuffle(arr)` -> No docstring summary
 - `export default class BarnShapeSortGame` -> Montessori sensorial shape-and-color barn sorting mini-game using ZTK_PALETTE tokens.

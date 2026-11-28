@@ -248,5 +248,27 @@ export const GAME_REGISTRY = [
       '<circle cx="79" cy="68" r="6" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>' +
       '</svg>',
     loader: () => import('./games/grain-cart-spindles.js')
+  },
+  {
+    id: 'barn-loft-climber',
+    title: 'Barn Loft Climber',
+    category: 'Action & Physics',
+    ageBracket: '3-6 yrs',
+    accentColor: ZTK_PALETTE.PUMPKIN_ORANGE,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<rect x="12" y="66" width="72" height="16" rx="5" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<line x1="32" y1="66" x2="32" y2="82" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<line x1="64" y1="66" x2="64" y2="82" stroke="' + ZTK_PALETTE.SOIL_BROWN + '" stroke-width="3"/>' +
+      '<path d="M26 46 Q12 36 18 24" fill="none" stroke="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<ellipse cx="46" cy="46" rx="18" ry="13" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<polygon points="40,16 44,28 34,26" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<polygon points="62,16 66,26 56,28" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="52" cy="30" r="12" fill="' + ZTK_PALETTE.PUMPKIN_ORANGE + '" stroke="#0f172a" stroke-width="3.5"/>' +
+      '<circle cx="48" cy="28" r="2.2" fill="#0f172a"/>' +
+      '<circle cx="56" cy="28" r="2.2" fill="#0f172a"/>' +
+      '<ellipse cx="52" cy="33" rx="4.5" ry="3" fill="#ffffff"/>' +
+      '</svg>',
+    loader: () => import('./games/barn-loft-climber.js')
   }
 ];
