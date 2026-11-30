@@ -28,6 +28,7 @@ This repository is governed by strict architectural, security, and human-factors
 2. **Synthesized Web Audio & Native Speech Only (`Zero Audio Bloat`):**
    * **Tactile Sound Effects:** All chimes, reward chords, and gentle bounce-back thuds MUST use the `audioApi` (`AudioSynth` instance passed into `mount()`) powered by native `AudioContext` oscillators. **DO NOT** bundle or fetch `.mp3`, `.wav`, or `.ogg` files.
    * **Spoken Prompts:** All voice instructions MUST use the `speechApi` (`VoicePrompt` instance passed into `mount()`) wrapping `window.speechSynthesis` with playback rate clamped to `[0.85, 0.90]` for 3-to-4-year-old comprehension.
+   * **Strict Shell Audio/Speech Routing (`ADR-006`):** Mini-game modules in `src/games/*.js` MUST route 100% of audio and speech exclusively through the shell-injected `audioApi` and `speechApi` instances and MUST NEVER instantiate raw `AudioContext` / `webkitAudioContext` or invoke `window.speechSynthesis` directly, ensuring the Parent Controls Master Audio Mute remains 100% authoritative.
 
 ---
 
@@ -49,6 +50,10 @@ This repository is governed by strict architectural, security, and human-factors
    * All Tier 1 interactive foreground sprites, sorting tokens, controls, and UI chrome MUST import canonical CIE $L^*$ luminance-staircased color tokens from `src/palette.js` (`ZTK_PALETTE`: `SUN_YELLOW` `#fde02e`, `TRACTOR_GREEN` `#24cc78`, `PUMPKIN_ORANGE` `#e66608`, `SKY_BLUE` `#0b74ba`, `BARN_RED` `#a51826`, `PLUM_PURPLE` `#4e1877`) or reference `--ztk-*` CSS variables in `index.html`, while leaving Tier 2 Open Biome environmental backdrops untouched for per-game variety.
    * Filled controls and badges MUST pair backgrounds with `ZTK_TEXT_ON_FILL` (`#0f172a` dark ink on Yellow/Green/Orange; `#ffffff` white ink on Blue/Red/Purple).
    * Interactive controls, color-matching targets, and state feedback MUST pair hue with a redundant non-color cue (`ZTK_DUAL_CUES.renderEmblem()`, distinct geometry, fixed spatial position, kinematic motion, or spoken `speechApi.speak()` prompt) per `docs/decisions/ADR-003_2026-11-25_CVD-Safe-Luminance-Staircased-Palette-And-Dual-Coding.md`.
+7. **Parent Controls, Global Difficulty Ordering & Registry Metadata (`ADR-006`):**
+   * Every mini-game entry in `src/registry.js` MUST be inserted in non-decreasing global Stage 1 `difficultyTier` (`1..4`) order rather than appended to the bottom of `GAME_REGISTRY`.
+   * Every `GAME_REGISTRY` descriptor MUST declare `difficultyTier` (`1..4`), a plain-English parent-facing `description`, `skills[]` (from `ZTK_SKILLS`), and Stage-1-baseline `requires[]` tags (from `ZTK_PROFICIENCIES.MOTOR`, `ZTK_PROFICIENCIES.SYMBOLIC`, and `ZTK_PROFICIENCIES.AUDIO`, explicitly tagging symbolic `Numbers`/`Letters` and `Audio Needed` readiness).
+   * Parent Controls (`src/parent-controls.js`) MUST remain gated behind a `1000ms` stationary launcher hold (`#btn-parent-menu`, no `setPointerCapture()`, `10px` scroll-cancel drift) and a custom numeric keypad `(a +/- b) * c` Math Gate (zero native `<input>` elements).
 
 ---
 

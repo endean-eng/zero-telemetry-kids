@@ -28,7 +28,8 @@ By design, our code architecture has **no technical mechanism** to collect, stor
 ## 3. Local Storage & Client-State Retention
 
 To provide a seamless, kid-friendly experience across sessions, the application stores minimal state **strictly inside your device's private local storage (`localStorage`)**:
-* **Game Favorites & Customization:** Tapping the heart icon on any game card saves your preferred game pins locally on that specific device.
+* **Game Favorites & Customization:** Tapping the heart icon on any game card saves your preferred game pins (`ztk_favorites_v1`) locally on that specific device.
+* **Parent Controls & Audio Preferences:** Per-game visibility toggles and Master Audio Mute preferences configured inside the Math-Gated Parent Menu are saved locally under `ztk_parent_prefs_v1` in `localStorage`. These preferences automatically survive Service Worker offline cache updates and reset cleanly to defaults if browser site data is cleared or the PWA is uninstalled.
 * **High Scores / Counting Progress:** Non-competitive tally counters (such as successful hops or harvested items) reside in temporary RAM or local device storage.
 * **Service Worker Cache:** Static code assets (HTML, vanilla JavaScript modules, inline SVG vector primitives) are cached locally by your browser's Service Worker to enable instant offline loading.
 

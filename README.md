@@ -21,7 +21,7 @@ You do not need to know how to code or use GitHub to put these games on your chi
 * **Zero Ads & Zero Tracking:** Completely air-gapped after initial load. No data ever leaves your device.
 * **Works Offline (Airplane Mode Ready):** Once saved to your Home Screen, every game works offline on road trips and flights.
 * **Calm, Tantrum-Free Design:** Oversized touch targets ($96 \times 96\text{ px}$), scroll-safe `450ms` hold-to-play game cards with a radial progress ring, palm-rest forgiveness for little hands, zero countdown timers, and zero harsh buzzer sounds.
-* **Dual-Corner Parent Gate:** Hold both top corners of the screen for $2\text{ seconds}$ to exit or change settings.
+* **Math-Gated Parent Controls & Dual-Corner Exit Gate:** Hold the launcher's subtle **Parents** button for $1\text{ second}$ and solve a quick arithmetic check to toggle individual games on/off, activate **Master Audio Mute** (silent airplane/quiet-hours play), or review plain-English skill and Stage 1 readiness tags. Inside any active game, hold both top corners for $2\text{ seconds}$ to exit back to the launcher.
 
 ### How to Save for Offline Play (30 Seconds)
 1. **On Android Tablets & Phones (Chrome / Edge / Samsung Internet):**
@@ -149,7 +149,7 @@ To allow our multi-agent pipelines to one-shot the base application in $60\text{
    * **CVD-Safe Luminance-Staircased Palette & "Never Hue Alone" Dual-Coding (`ADR-003`):** All Tier 1 interactive sprites, sorting tokens, and controls import a 6-color CIE $L^*$ luminance-staircased palette (`#fde02e`, `#24cc78`, `#e66608`, `#0b74ba`, `#a51826`, `#4e1877`), high-contrast paired fill-text tokens (`ZTK_TEXT_ON_FILL`), and inline SVG geometric dual-coding emblems (`ZTK_DUAL_CUES.renderEmblem()`) from `src/palette.js`, while leaving Tier 2 Open Biome environmental backdrops open to per-game variety.
    * **Palm-Rest Multi-Touch Debouncing:** Toddlers frequently rest the thumb or palm of one hand on the screen bezel while dragging with their index finger. Pointer event handlers track active `pointerId` values independently rather than aborting drag state on secondary touch events.
    * **Zero Failure Punishment:** No countdown timers, no "Game Over" states, and no harsh buzzer noises. Incorrect drops gently bounce back to the staging tray with a calm visual cue.
-   * **Dual-Corner Parent Gate:** Exiting to the parent settings/install screen requires holding two opposite top corners simultaneously for $2.0\text{ seconds}$ (preventing accidental toddler exits while avoiding text-based math gates).
+   * **Dual-Corner Exit Gate & Math-Gated Parent Controls (`ADR-006`):** Exiting an active game requires holding two opposite top corners simultaneously for $2.0\text{ seconds}$, while the launcher's parent settings menu (Master Audio Mute, per-game visibility switches, global difficulty ordering, and Stage 1 skill/readiness tags) is gated behind a $1.0\text{ second}$ hold and a compound $(a \pm b) \times c$ arithmetic keypad modal.
 
 ---
 
@@ -165,17 +165,18 @@ zero-telemetry-kids/
 ├── LICENSE                    # Dual MIT (Code) / CC-BY 4.0 (Assets & Specs) license
 ├── PRIVACY.md                 # Zero-telemetry COPPA & family privacy declaration
 ├── roadmap.md                 # Phased implementation roadmap & Montessori seed queue
-├── index.html                 # Strict-CSP PWA shell & Dual-Corner Parent Gate
+├── index.html                 # Strict-CSP PWA shell, Parent Controls modals, & Dual-Corner Gate
 ├── manifest.json              # Standalone landscape PWA manifest
-├── sw.js                      # 100% pre-cached offline Service Worker (v24)
+├── sw.js                      # 100% pre-cached offline Service Worker (v25)
 ├── docs/
-│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003, ADR-004, ADR-005)
+│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003..ADR-006)
 │   └── foundry/               # Visual primitives, Montessori queue, & games/ living module design records
 └── src/
     ├── app.js                 # Core launcher, AudioContext synth, & SpeechSynthesis wrapper
     ├── install-helper.js      # OS-aware Android (beforeinstallprompt) & iOS install banner
     ├── palette.js             # ADR-003 CVD-safe luminance-staircased palette & dual-coding SVG emblems
-    ├── registry.js            # Declarative mini-game module registry
+    ├── parent-controls.js     # Math-gated Parent Menu, Master Audio Mute, & ztk_parent_prefs_v1 storage
+    ├── registry.js            # Global difficulty-ordered mini-game registry & proficiency metadata
     └── games/                 # Self-contained ES6 + inline SVG mini-game modules
 ```
 

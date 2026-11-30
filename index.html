@@ -136,8 +136,61 @@
     }
 
     .launcher-header {
+      width: 100%;
+      max-width: 880px;
+      position: relative;
       text-align: center;
       margin-bottom: 14px;
+    }
+
+    .launcher-top-utils {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    #btn-parent-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 4px 14px 4px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: var(--ztk-ink-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    #btn-parent-menu.is-holding {
+      background: #e2e8f0;
+      border-color: var(--ztk-ink);
+      color: var(--ztk-ink);
+      transform: scale(1.03);
+    }
+
+    .parent-btn-ring-svg {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    #parent-mute-indicator {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ztk-yellow-tint);
+      border: 2px solid var(--ztk-yellow);
+      color: var(--ztk-amber-text);
+      font-size: 0.76rem;
+      font-weight: 800;
     }
 
     .launcher-header h1 {
@@ -463,6 +516,456 @@
       opacity: 1;
     }
 
+    @keyframes ztkMathWobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    @keyframes ztkMathExpand {
+      0% { transform: scale(1); }
+      55% { transform: scale(1.2); }
+      100% { transform: scale(1.12); }
+    }
+
+    .parent-modal-overlay,
+    .parent-modal-overlay * {
+      touch-action: pan-y !important;
+    }
+
+    .parent-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      background: rgba(15, 23, 42, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .parent-modal-overlay.open {
+      display: flex;
+    }
+
+    .parent-modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 92dvh;
+      background: var(--ztk-surface);
+      border: 4px solid var(--ztk-ink);
+      border-radius: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .parent-modal-card.parent-menu-card {
+      max-width: 780px;
+    }
+
+    .parent-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 2px solid var(--ztk-border);
+    }
+
+    .parent-modal-title-wrap h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--ztk-ink);
+    }
+
+    .parent-modal-title-wrap p {
+      margin: 2px 0 0 0;
+      font-size: 0.82rem;
+      color: var(--ztk-ink-muted);
+    }
+
+    .parent-modal-close-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      border: 2px solid #94a3b8;
+      color: var(--ztk-ink);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .parent-modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .math-challenge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    #math-problem-text {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ztk-ink);
+      letter-spacing: 0.02em;
+    }
+
+    .math-answer-box {
+      min-width: 88px;
+      min-height: 52px;
+      padding: 6px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--ztk-ink);
+      background: #f8fafc;
+      color: var(--ztk-ink);
+      font-size: 1.55rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .math-answer-box.is-placeholder {
+      color: #94a3b8;
+    }
+
+    .math-answer-box.is-wrong {
+      color: var(--ztk-red);
+      border-color: var(--ztk-red);
+      background: var(--ztk-red-tint);
+      animation: ztkMathWobble 0.38s ease-in-out;
+    }
+
+    .math-answer-box.is-correct {
+      color: var(--ztk-green-ui);
+      border-color: var(--ztk-green-ui);
+      background: var(--ztk-green-tint);
+      animation: ztkMathExpand 0.32s ease-out forwards;
+    }
+
+    .math-keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .math-key-btn {
+      min-height: 52px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ztk-ink);
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .math-key-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .math-key-btn.key-action {
+      font-size: 0.92rem;
+      background: #f1f5f9;
+      color: var(--ztk-ink-muted);
+    }
+
+    .math-key-btn.key-submit {
+      background: var(--ztk-blue);
+      border-color: var(--ztk-ink);
+      color: #ffffff;
+      font-size: 1rem;
+      box-shadow: 0 3px 0 var(--ztk-ink);
+    }
+
+    .math-aux-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .parent-reassurance-banner {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--ztk-ink-muted);
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .parent-section-card {
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .parent-mute-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .parent-mute-copy h3 {
+      margin: 0 0 3px 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ztk-ink);
+    }
+
+    .parent-mute-copy p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ztk-ink-muted);
+    }
+
+    #parent-master-mute-status {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ztk-ink);
+    }
+
+    .parent-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2.5px solid #94a3b8;
+      background: #f1f5f9;
+      color: var(--ztk-ink);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .parent-switch-btn.is-on,
+    .parent-switch-btn.is-active {
+      background: var(--ztk-green-tint);
+      border-color: var(--ztk-green-ui);
+      color: var(--ztk-green-text);
+    }
+
+    .parent-switch-btn.is-locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .parent-switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #94a3b8;
+      position: relative;
+      display: inline-block;
+      transition: background-color 0.15s ease;
+    }
+
+    .parent-switch-btn.is-on .parent-switch-track,
+    .parent-switch-btn.is-active .parent-switch-track {
+      background: var(--ztk-green-ui);
+    }
+
+    .parent-switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.15s ease;
+    }
+
+    .parent-switch-btn.is-on .parent-switch-thumb,
+    .parent-switch-btn.is-active .parent-switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .parent-games-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .parent-games-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--ztk-ink);
+    }
+
+    #parent-floor-hint {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ztk-ink-muted);
+    }
+
+    #parent-floor-hint.is-floor-active {
+      color: var(--ztk-amber-text);
+      background: var(--ztk-yellow-tint);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ztk-yellow);
+    }
+
+    #parent-games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .parent-game-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .parent-game-row.is-disabled {
+      background: #f8fafc;
+      opacity: 0.78;
+    }
+
+    .parent-game-icon {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .parent-game-icon svg {
+      width: 52px;
+      height: 52px;
+    }
+
+    .parent-game-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .parent-game-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .parent-game-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ztk-ink);
+    }
+
+    .parent-game-tier {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--ztk-ink-muted);
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .parent-game-desc {
+      margin: 0 0 8px 0;
+      font-size: 0.83rem;
+      color: var(--ztk-ink-muted);
+      line-height: 1.35;
+    }
+
+    .parent-game-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ztk-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .ztk-chip-skill {
+      background: var(--ztk-blue-tint);
+      color: var(--ztk-blue-text);
+      border-color: #93c5fd;
+    }
+
+    .ztk-chip-symbolic {
+      background: var(--ztk-yellow-tint);
+      color: var(--ztk-amber-text);
+      border-color: #fde047;
+    }
+
+    .ztk-chip-motor {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .ztk-chip-advisory {
+      background: var(--ztk-red-tint);
+      color: var(--ztk-red);
+      border-color: #fca5a5;
+    }
+
+    .parent-game-control {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .parent-game-lock-note {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ztk-amber-text);
+    }
+
     /* ==========================================================================
        Hybrid Mobile Landscape Compact HUD & Control Overrides (Height <= 520px)
        Leaves PC / Tablet (>520px height) 100% untouched.
@@ -571,6 +1074,42 @@
       #game-mount .thh-pedal-sub {
         font-size: 0.78rem !important;
       }
+
+      .parent-modal-overlay {
+        padding: 8px;
+      }
+
+      .parent-modal-card {
+        max-height: 96dvh;
+        border-radius: 18px;
+      }
+
+      .parent-modal-header {
+        padding: 8px 14px;
+      }
+
+      .parent-modal-body {
+        padding: 10px 14px;
+      }
+
+      .math-challenge-row {
+        margin-bottom: 8px;
+      }
+
+      #math-problem-text,
+      .math-answer-box {
+        font-size: 1.25rem;
+        min-height: 42px;
+      }
+
+      .math-keypad-grid {
+        gap: 6px;
+      }
+
+      .math-key-btn {
+        min-height: 40px;
+        font-size: 1.05rem;
+      }
     }
 
     /* Friendly Rotate Prompt if opened in Portrait Phone Orientation */
@@ -602,6 +1141,25 @@
     <!-- Main Game Launcher Grid -->
     <main id="launcher-view">
       <header class="launcher-header">
+        <div class="launcher-top-utils">
+          <span id="parent-mute-indicator" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H2V15H6L11 19V5Z" fill="currentColor" />
+              <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <span>Muted</span>
+          </span>
+          <button type="button" id="btn-parent-menu" aria-label="Parents Menu (Hold for 1 second)">
+            <svg class="parent-btn-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5" />
+              <circle id="parent-hold-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--ztk-blue)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="87.96" transform="rotate(-90 18 18)" />
+              <rect x="13" y="17" width="10" height="8" rx="2" fill="none" stroke="#334155" stroke-width="2" />
+              <path d="M15 17V14.5a3 3 0 0 1 6 0V17" fill="none" stroke="#334155" stroke-width="2" />
+            </svg>
+            <span>Parents (Hold 1s)</span>
+          </button>
+        </div>
         <h1>Zero-Telemetry Kids</h1>
         <p>Hold a picture to play! Tap a heart to favorite.</p>
       </header>
@@ -646,6 +1204,78 @@
       <div id="parent-gate-hint">Hold top corner for 2 seconds to exit to menu</div>
       <div id="game-mount"></div>
     </section>
+
+    <div id="parent-math-modal" class="parent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="parent-math-title" aria-hidden="true">
+      <div class="parent-modal-card">
+        <div class="parent-modal-header">
+          <div class="parent-modal-title-wrap">
+            <h2 id="parent-math-title">Parent Check</h2>
+            <p>Solve to open Parent Controls</p>
+          </div>
+          <button type="button" class="parent-modal-close-btn" id="btn-math-close">Cancel</button>
+        </div>
+        <div class="parent-modal-body">
+          <div class="math-challenge-row">
+            <span id="math-problem-text">(3 + 4) &#215; 5 =</span>
+            <span id="math-answer-display" class="math-answer-box is-placeholder" aria-live="polite">?</span>
+          </div>
+          <div class="math-keypad-grid" role="group" aria-label="Numeric Keypad">
+            <button type="button" class="math-key-btn" data-math-key="1">1</button>
+            <button type="button" class="math-key-btn" data-math-key="2">2</button>
+            <button type="button" class="math-key-btn" data-math-key="3">3</button>
+            <button type="button" class="math-key-btn" data-math-key="4">4</button>
+            <button type="button" class="math-key-btn" data-math-key="5">5</button>
+            <button type="button" class="math-key-btn" data-math-key="6">6</button>
+            <button type="button" class="math-key-btn" data-math-key="7">7</button>
+            <button type="button" class="math-key-btn" data-math-key="8">8</button>
+            <button type="button" class="math-key-btn" data-math-key="9">9</button>
+            <button type="button" class="math-key-btn key-action" data-math-key="clear">Clear</button>
+            <button type="button" class="math-key-btn" data-math-key="0">0</button>
+            <button type="button" class="math-key-btn key-submit" data-math-key="submit">Enter</button>
+          </div>
+          <div class="math-aux-row">
+            <button type="button" class="math-key-btn key-action" data-math-key="back" style="min-height: 38px; padding: 4px 14px; font-size: 0.85rem;">Backspace</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="parent-menu-modal" class="parent-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="parent-menu-title" aria-hidden="true">
+      <div class="parent-modal-card parent-menu-card">
+        <div class="parent-modal-header">
+          <div class="parent-modal-title-wrap">
+            <h2 id="parent-menu-title">Parent Controls</h2>
+            <p>Saved locally on this device only</p>
+          </div>
+          <button type="button" class="parent-modal-close-btn" id="btn-parent-menu-done">Done</button>
+        </div>
+        <div class="parent-modal-body">
+          <div class="parent-reassurance-banner">
+            No reading required. Letter and number tags mean recognizing individual symbols, not reading words.
+          </div>
+
+          <div class="parent-section-card">
+            <div class="parent-mute-row">
+              <div class="parent-mute-copy">
+                <h3>Master Audio Mute</h3>
+                <p>Silences all sound effects and spoken voice instructions across every game.</p>
+                <span id="parent-master-mute-status">Sound &amp; Voice On</span>
+              </div>
+              <button type="button" role="switch" id="parent-master-mute-btn" class="parent-switch-btn" aria-checked="false">
+                <span class="parent-switch-track"><span class="parent-switch-thumb"></span></span>
+                <span>Mute All Audio</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="parent-games-header">
+            <h3>Game Library &amp; Readiness (Ordered Easy &#8594; Advanced)</h3>
+            <span id="parent-floor-hint">13 of 13 games enabled on the launcher.</span>
+          </div>
+          <div id="parent-games-list"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./src/app.js"></script>

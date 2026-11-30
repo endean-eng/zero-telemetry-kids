@@ -7,6 +7,11 @@
 
 import { GAME_REGISTRY } from './registry.js';
 import { initInstallHelper } from './install-helper.js';
+import {
+  loadParentPrefs,
+  saveParentPrefs,
+  ParentControlsController
+} from './parent-controls.js';
 
 const FAV_STORAGE_KEY = 'ztk_favorites_v1';
 const GATE_HOLD_MS = 2000;
@@ -21,6 +26,11 @@ const HOLD_RING_CIRCUMFERENCE = 201.06;
 class SoundEngine {
   constructor() {
     this.ctx = null;
+    this.muted = false;
+  }
+
+  setMuted(flag) {
+    this.muted = Boolean(flag);
   }
 
   _ensureContext() {
@@ -41,6 +51,7 @@ class SoundEngine {
   }
 
   playNote(freqHz, durationSec = 0.16, type = 'triangle', peakGain = 0.16) {
+    if (this.muted) return;
     try {
       const ctx = this._ensureContext();
       if (!ctx) return;
@@ -65,6 +76,7 @@ class SoundEngine {
   }
 
   playSuccessChord() {
+    if (this.muted) return;
     const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6 arpeggio
     notes.forEach((hz, idx) => {
       setTimeout(() => {
@@ -74,6 +86,7 @@ class SoundEngine {
   }
 
   playGentleThud() {
+    if (this.muted) return;
     try {
       const ctx = this._ensureContext();
       if (!ctx) return;
@@ -102,7 +115,19 @@ class SoundEngine {
  * Child-friendly Web Speech API wrapper with safe mobile cancellation guards.
  */
 class SpeechEngine {
+  constructor() {
+    this.muted = false;
+  }
+
+  setMuted(flag) {
+    this.muted = Boolean(flag);
+    if (this.muted) {
+      this.cancel();
+    }
+  }
+
   speak(text) {
+    if (this.muted) return;
     try {
       if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
@@ -249,6 +274,8 @@ class ZeroTelemetryApp {
     this.activeGame = null;
     this.isLaunching = false;
     this.favorites = this._loadFavorites();
+    this.parentPrefs = loadParentPrefs(GAME_REGISTRY.map((g) => g.id));
+    this.parentControls = null;
     this.heroSlots = [];
 
     this.leftPointerId = null;
@@ -276,6 +303,9 @@ class ZeroTelemetryApp {
   init() {
     this._registerServiceWorker();
 
+    this.audio.setMuted(this.parentPrefs.audioMuted);
+    this.speech.setMuted(this.parentPrefs.audioMuted);
+
     const installBanner = document.getElementById('install-banner');
     if (installBanner) {
       initInstallHelper(installBanner);
@@ -285,6 +315,38 @@ class ZeroTelemetryApp {
     this.renderLauncher();
     this._bindLauncherControls();
     this._bindParentGate();
+
+    this.parentControls = new ParentControlsController({
+      games: GAME_REGISTRY,
+      getPrefs: () => this.parentPrefs,
+      onUpdatePrefs: (nextPrefs) => this.updateParentPrefs(nextPrefs),
+      audioApi: this.audio
+    });
+    this.parentControls.init();
+  }
+
+  getEnabledGames() {
+    const disabled =
+      this.parentPrefs && Array.isArray(this.parentPrefs.disabledGames)
+        ? this.parentPrefs.disabledGames
+        : [];
+    const enabled = GAME_REGISTRY.filter((g) => !disabled.includes(g.id));
+    return enabled.length > 0 ? enabled : GAME_REGISTRY.slice(0, 1);
+  }
+
+  updateParentPrefs(nextPrefs) {
+    this.parentPrefs = {
+      disabledGames: Array.isArray(nextPrefs.disabledGames) ? nextPrefs.disabledGames : [],
+      audioMuted: Boolean(nextPrefs.audioMuted)
+    };
+    saveParentPrefs(this.parentPrefs);
+    this.audio.setMuted(this.parentPrefs.audioMuted);
+    this.speech.setMuted(this.parentPrefs.audioMuted);
+    if (this.parentControls) {
+      this.parentControls.syncMuteIndicator();
+    }
+    this.draftHeroPicks();
+    this.renderLauncher();
   }
 
   _registerServiceWorker() {
@@ -345,16 +407,17 @@ class ZeroTelemetryApp {
    * Drafts 1 Favorite Pick (if any favorited) and 1 Discovery Pick from remaining games.
    */
   draftHeroPicks() {
-    if (!GAME_REGISTRY.length) {
+    const enabledGames = this.getEnabledGames();
+    if (!enabledGames.length) {
       this.heroSlots = [];
       return;
     }
 
     const favGames = shuffleArray(
-      GAME_REGISTRY.filter((g) => this.favorites.includes(g.id))
+      enabledGames.filter((g) => this.favorites.includes(g.id))
     );
     const nonFavGames = shuffleArray(
-      GAME_REGISTRY.filter((g) => !this.favorites.includes(g.id))
+      enabledGames.filter((g) => !this.favorites.includes(g.id))
     );
 
     const slots = [];
@@ -365,7 +428,7 @@ class ZeroTelemetryApp {
         slots.push({ game: pool[0], badge: '\u2728 Discovery Pick', isFavSlot: false });
       }
     } else {
-      const pool = shuffleArray(GAME_REGISTRY);
+      const pool = shuffleArray(enabledGames);
       if (pool[0]) {
         slots.push({ game: pool[0], badge: '\u2605 Featured Pick', isFavSlot: true });
       }
@@ -574,12 +637,18 @@ class ZeroTelemetryApp {
    * Populates the Hero Draft and All-Games Library grids using live DOM card elements.
    */
   renderLauncher() {
+    const enabledGames = this.getEnabledGames();
+    const heroSection = document.querySelector('.hero-section');
     const heroGrid = document.getElementById('hero-grid');
     const gameGrid = document.getElementById('game-grid');
     const totalCountEl = document.getElementById('total-games-count');
 
     if (totalCountEl) {
-      totalCountEl.textContent = String(GAME_REGISTRY.length);
+      totalCountEl.textContent = String(enabledGames.length);
+    }
+
+    if (heroSection) {
+      heroSection.style.display = enabledGames.length <= 2 ? 'none' : '';
     }
 
     if (heroGrid) {
@@ -591,7 +660,7 @@ class ZeroTelemetryApp {
 
     if (gameGrid) {
       gameGrid.innerHTML = '';
-      GAME_REGISTRY.forEach((game) => {
+      enabledGames.forEach((game) => {
         gameGrid.appendChild(this._createCardElement(game, false, null));
       });
     }
@@ -624,6 +693,13 @@ class ZeroTelemetryApp {
         ? entryOrId
         : GAME_REGISTRY.find((g) => g.id === entryOrId);
     if (!entry) return;
+    if (
+      this.parentPrefs &&
+      Array.isArray(this.parentPrefs.disabledGames) &&
+      this.parentPrefs.disabledGames.includes(entry.id)
+    ) {
+      return;
+    }
 
     this.isLaunching = true;
     this.audio.unlock();

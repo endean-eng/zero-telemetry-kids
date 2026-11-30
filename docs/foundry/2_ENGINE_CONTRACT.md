@@ -65,5 +65,9 @@ export default class GameModule {
    * On valid pick-up/tap: call `this.audio.playNote(523.25, 0.12)`.
    * On valid match/drop: call `this.audio.playSuccessChord()` and speak positive reinforcement (`"Green triangle!"`, `"Three pumpkins!"`).
    * On miss/bounce-back: smoothly transition the piece back to its staging slot (`transform: translate(0px, 0px)`) and call `this.audio.playGentleThud()`.
+   * **Strict Shell Audio/Speech Routing (`ADR-006`):** Mini-game modules MUST route 100% of sound effects and spoken prompts through the injected `audioApi` and `speechApi` instances passed into `mount()`. **NEVER** instantiate raw `AudioContext` / `webkitAudioContext` or invoke `window.speechSynthesis` directly inside `src/games/*.js`, so the shell's Master Audio Mute remains 100% authoritative.
 3. **Endless Calm Progression (Zero Game Over):**
    * When a round completes (e.g., 3 to 5 items matched), play a brief celebration animation (`1200ms`) and automatically deal the next randomized round.
+4. **Global Difficulty Ordering & Registry Metadata Contract (`ADR-006`):**
+   * Every mini-game registered in `src/registry.js` MUST be inserted in non-decreasing global `difficultyTier` (`1..4`) order based on its Stage 1 entry barrier (never blindly appended to the bottom of `GAME_REGISTRY`).
+   * Every `GAME_REGISTRY` descriptor MUST populate `difficultyTier` (`1..4`), a plain-English parent-facing `description` string, `skills` (drawn from `ZTK_SKILLS`), and Stage-1-baseline `requires` tags (drawn from `ZTK_PROFICIENCIES.MOTOR`, `ZTK_PROFICIENCIES.SYMBOLIC`, and `ZTK_PROFICIENCIES.AUDIO`).

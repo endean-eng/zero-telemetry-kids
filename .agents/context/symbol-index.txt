@@ -132,5 +132,13 @@
 ## src/palette.js
 - `export function renderDualCueEmblem(colorId, strokeColor, scale)` -> Renders a centered 24x24-origin (-12..12) inline SVG emblem for "Never Hue Alone" dual-coding.
 
+## src/parent-controls.js
+- `export function loadParentPrefs(validGameIds)` -> Loads and sanitizes opt-out parent preferences from localStorage with a 1-game safety floor.
+- `export function saveParentPrefs(prefs)` -> Persists opt-out parent preferences to localStorage without touching CacheStorage.
+- `export function generateMathChallenge()` -> Generates a compound arithmetic gate challenge of the form (a +/- b) * c with positive integer answers in [6, 162].
+- `export class ParentControlsController` -> Coordinates the launcher 1000ms parent trigger, custom-keypad Math Gate, and Parent Menu modal.
+- `const cancelHold = () =>` -> Aborts the active parent-button hold timer and resets the SVG progress ring.
+- `const tickHold = () =>` -> Advances the parent-button hold ring each frame until PARENT_BTN_HOLD_MS (1000ms) elapses.
+
 ## sw.js
 - `async function cacheNetworkResponse(request, networkResponse)` -> Validates that a network HTTP 200 response contains a non-empty payload before storing it in CacheStorage.

@@ -5,7 +5,7 @@
  */
 
 // Increment cache version on shell or asset updates so activate() purges stale caches.
-const CACHE_NAME = 'zero-telemetry-kids-v24';
+const CACHE_NAME = 'zero-telemetry-kids-v25';
 
 // Must mirror every core shell file and src/registry.js module for Airplane Mode execution.
 const PRECACHE_ASSETS = [
@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   './manifest.json',
   './src/app.js',
   './src/install-helper.js',
+  './src/parent-controls.js',
   './src/palette.js',
   './src/registry.js',
   './src/games/barn-shape-sort.js',
