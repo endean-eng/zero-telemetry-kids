@@ -516,6 +516,39 @@
       opacity: 1;
     }
 
+    #launcher-hold-hint {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(92vw, 440px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      border: 2px solid var(--ztk-green, #24cc78);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.25;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.32);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 920;
+    }
+
+    #launcher-hold-hint.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hold-hint-icon {
+      flex-shrink: 0;
+    }
+
     @keyframes ztkMathWobble {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-10px); }
@@ -539,7 +572,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 600;
+      z-index: 950;
       background: rgba(15, 23, 42, 0.72);
       align-items: center;
       justify-content: center;
@@ -1138,6 +1171,15 @@
     <!-- Smart OS-Aware Parent Install Banner -->
     <div id="install-banner" role="region" aria-label="Install App Prompt"></div>
 
+    <div id="launcher-hold-hint" role="status" aria-live="polite" aria-atomic="true">
+      <svg class="hold-hint-icon" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <circle cx="16" cy="16" r="12" fill="#1e293b" stroke="#475569" stroke-width="3" />
+        <circle cx="16" cy="16" r="12" fill="none" stroke="#24cc78" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="56 20" transform="rotate(-90 16 16)" />
+        <polygon points="13.5,11 21,16 13.5,21" fill="#ffffff" />
+      </svg>
+      <span id="launcher-hold-hint-text">Press and hold a game to open</span>
+    </div>
+
     <!-- Main Game Launcher Grid -->
     <main id="launcher-view">
       <header class="launcher-header">
@@ -1161,7 +1203,7 @@
           </button>
         </div>
         <h1>Zero-Telemetry Kids</h1>
-        <p>Hold a picture to play! Tap a heart to favorite.</p>
+        <p>Press and hold a picture to play! Tap a heart to favorite.</p>
       </header>
 
       <!-- Top Roguelike Hero Draft: 1 Favorite + 1 Discovery Pick -->

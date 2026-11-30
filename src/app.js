@@ -16,9 +16,12 @@ import {
 const FAV_STORAGE_KEY = 'ztk_favorites_v1';
 const GATE_HOLD_MS = 2000;
 const GATE_CIRCUMFERENCE = 150.8;
-const CARD_LONG_PRESS_MS = 450;
-const SCROLL_CANCEL_PX = 10;
+const CARD_LONG_PRESS_MS = 350;
+const SCROLL_CANCEL_PX = 26;
 const HOLD_RING_CIRCUMFERENCE = 201.06;
+const TAP_PARTIAL_THRESHOLD_MS = 150;
+const SCROLL_DELTA_GUARD_PX = 8;
+const HOLD_HINT_DURATION_MS = 2400;
 
 /**
  * Zero-dependency Web Audio API synthesizer for warm Montessori feedback tones.
@@ -264,7 +267,7 @@ function shuffleArray(items) {
 }
 
 /**
- * Core SPA controller coordinating the launcher view, 450ms radial hold-to-launch cards,
+ * Core SPA controller coordinating the launcher view, 350ms radial hold-to-launch cards,
  * Hero Draft favorites, Dual-Corner Parent Gate, and mini-game lifecycle mounting.
  */
 class ZeroTelemetryApp {
@@ -282,6 +285,7 @@ class ZeroTelemetryApp {
     this.rightPointerId = null;
     this.gateRafId = null;
     this.gateHoldStart = 0;
+    this._holdHintTimer = null;
   }
 
   _loadFavorites() {
@@ -320,9 +324,48 @@ class ZeroTelemetryApp {
       games: GAME_REGISTRY,
       getPrefs: () => this.parentPrefs,
       onUpdatePrefs: (nextPrefs) => this.updateParentPrefs(nextPrefs),
-      audioApi: this.audio
+      audioApi: this.audio,
+      onPrematureHold: (msg) => this.showLauncherHoldHint(msg),
+      onHoldStart: () => this.hideLauncherHoldHint(),
+      onModalOpen: () => this.hideLauncherHoldHint(),
+      scrollCancelPx: SCROLL_CANCEL_PX
     });
     this.parentControls.init();
+  }
+
+  /**
+   * Displays the non-blocking top-center hold-guidance toast for 2400ms after a stationary premature release.
+   * @param {string} message Contextual guidance copy for the released control.
+   */
+  showLauncherHoldHint(message) {
+    const hintEl = document.getElementById('launcher-hold-hint');
+    const textEl = document.getElementById('launcher-hold-hint-text');
+    if (!hintEl || !textEl) return;
+
+    textEl.textContent = message;
+    hintEl.classList.add('visible');
+
+    if (this._holdHintTimer !== null) {
+      clearTimeout(this._holdHintTimer);
+    }
+    this._holdHintTimer = setTimeout(() => {
+      hintEl.classList.remove('visible');
+      this._holdHintTimer = null;
+    }, HOLD_HINT_DURATION_MS);
+  }
+
+  /**
+   * Immediately dismisses any visible hold-guidance toast and clears its auto-hide timer.
+   */
+  hideLauncherHoldHint() {
+    if (this._holdHintTimer !== null) {
+      clearTimeout(this._holdHintTimer);
+      this._holdHintTimer = null;
+    }
+    const hintEl = document.getElementById('launcher-hold-hint');
+    if (hintEl) {
+      hintEl.classList.remove('visible');
+    }
   }
 
   getEnabledGames() {
@@ -517,7 +560,7 @@ class ZeroTelemetryApp {
       '<div class="hold-ring-overlay" aria-hidden="true">' +
       '<svg class="hold-ring-svg" viewBox="0 0 80 80">' +
       '<circle cx="40" cy="40" r="32" fill="#0f172a" fill-opacity="0.78" />' +
-      '<circle class="hold-ring-progress" cx="40" cy="40" r="32" fill="none" stroke="var(--ztk-green)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' +
+      '<circle class="hold-ring-progress" cx="40" cy="40" r="32" fill="none" stroke="#24cc78" stroke-width="7" stroke-linecap="round" stroke-dasharray="' +
       HOLD_RING_CIRCUMFERENCE +
       '" stroke-dashoffset="' +
       HOLD_RING_CIRCUMFERENCE +
@@ -540,9 +583,11 @@ class ZeroTelemetryApp {
     }
 
     const progressCircle = card.querySelector('.hold-ring-progress');
+    const launcherEl = document.getElementById('launcher-view');
     let holdPointerId = null;
     let startX = 0;
     let startY = 0;
+    let startScrollTop = 0;
     let holdStartMs = 0;
     let rafId = null;
 
@@ -562,7 +607,7 @@ class ZeroTelemetryApp {
     };
 
     /**
-     * Advances the radial SVG progress ring each animation frame until CARD_LONG_PRESS_MS (450ms) elapses.
+     * Advances the radial SVG progress ring each animation frame until CARD_LONG_PRESS_MS (350ms) elapses.
      */
     const tickHold = () => {
       if (holdPointerId === null) return;
@@ -575,6 +620,7 @@ class ZeroTelemetryApp {
       }
       if (ratio >= 1) {
         cancelHold();
+        this.hideLauncherHoldHint();
         this.launchGame(entry);
         return;
       }
@@ -589,7 +635,9 @@ class ZeroTelemetryApp {
       holdPointerId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
+      startScrollTop = launcherEl ? launcherEl.scrollTop : 0;
       holdStartMs = performance.now();
+      this.hideLauncherHoldHint();
       card.classList.add('is-holding');
       this.audio.playNote(440, 0.06);
 
@@ -597,7 +645,7 @@ class ZeroTelemetryApp {
       rafId = requestAnimationFrame(tickHold);
     });
 
-    // Cancel the hold if pointer drift exceeds SCROLL_CANCEL_PX (10px), handing off to native vertical scroll.
+    // Cancel the hold if pointer drift exceeds SCROLL_CANCEL_PX (26px), handing off to native vertical scroll.
     card.addEventListener('pointermove', (e) => {
       if (e.pointerId !== holdPointerId) return;
       const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
@@ -607,8 +655,23 @@ class ZeroTelemetryApp {
     });
 
     card.addEventListener('pointerup', (e) => {
-      if (e.pointerId === holdPointerId) {
-        cancelHold();
+      if (e.pointerId !== holdPointerId) return;
+      const elapsed = performance.now() - holdStartMs;
+      const moveDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      const scrollDelta = launcherEl
+        ? Math.abs(launcherEl.scrollTop - startScrollTop)
+        : 0;
+      cancelHold();
+      if (
+        elapsed < CARD_LONG_PRESS_MS &&
+        moveDist <= SCROLL_CANCEL_PX &&
+        scrollDelta < SCROLL_DELTA_GUARD_PX
+      ) {
+        const hintMsg =
+          elapsed < TAP_PARTIAL_THRESHOLD_MS
+            ? 'Press and hold a game to open'
+            : 'Keep holding until the green ring fills!';
+        this.showLauncherHoldHint(hintMsg);
       }
     });
 
@@ -618,7 +681,7 @@ class ZeroTelemetryApp {
       }
     });
 
-    // Suppress mobile OS long-press context menu callouts during stationary 450ms card holds.
+    // Suppress mobile OS long-press context menu callouts during stationary 350ms card holds.
     card.addEventListener('contextmenu', (e) => {
       e.preventDefault();
     });
@@ -702,6 +765,7 @@ class ZeroTelemetryApp {
     }
 
     this.isLaunching = true;
+    this.hideLauncherHoldHint();
     this.audio.unlock();
     this.audio.playNote(523.25, 0.12);
 

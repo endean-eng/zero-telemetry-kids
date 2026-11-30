@@ -20,7 +20,7 @@ You do not need to know how to code or use GitHub to put these games on your chi
 * **100% Free Forever:** No subscriptions, no in-app purchases, and no locked chests.
 * **Zero Ads & Zero Tracking:** Completely air-gapped after initial load. No data ever leaves your device.
 * **Works Offline (Airplane Mode Ready):** Once saved to your Home Screen, every game works offline on road trips and flights.
-* **Calm, Tantrum-Free Design:** Oversized touch targets ($96 \times 96\text{ px}$), scroll-safe `450ms` hold-to-play game cards with a radial progress ring, palm-rest forgiveness for little hands, zero countdown timers, and zero harsh buzzer sounds.
+* **Calm, Tantrum-Free Design:** Oversized touch targets ($96 \times 96\text{ px}$), scroll-safe `350ms` hold-to-play game cards with a radial progress ring and non-blocking hold-guidance toast, palm-rest forgiveness for little hands, zero countdown timers, and zero harsh buzzer sounds.
 * **Math-Gated Parent Controls & Dual-Corner Exit Gate:** Hold the launcher's subtle **Parents** button for $1\text{ second}$ and solve a quick arithmetic check to toggle individual games on/off, activate **Master Audio Mute** (silent airplane/quiet-hours play), or review plain-English skill and Stage 1 readiness tags. Inside any active game, hold both top corners for $2\text{ seconds}$ to exit back to the launcher.
 
 ### How to Save for Offline Play (30 Seconds)
@@ -145,7 +145,7 @@ To allow our multi-agent pipelines to one-shot the base application in $60\text{
    * **Tactile Sound Effects:** Native `AudioContext` oscillator nodes generate cheerful pentatonic marimba/chime chords on successful drops and gentle low-frequency thuds on misses—zero `.mp3` or `.wav` files required.
 4. **3-to-4-Year-Old Motor & Cognitive Ergonomics (Human-Factors Guardrails):**
    * **Oversized Hitboxes:** Minimum touch target size of $96 \times 96\text{ CSS pixels}$ with a $+24\text{ px}$ invisible magnetic snap radius on drop targets.
-   * **Scroll-Safe `450ms` Long-Press Launcher Cards (`ADR-001`):** `#launcher-view, #launcher-view *` enforces `touch-action: pan-y` while game cards require a stationary `450ms` hold (`<= 10px` drift) with a radial SVG progress ring (`r = 32`), allowing vertical touch scrolling from anywhere on screen without accidental game launches.
+   * **Scroll-Safe `350ms` Long-Press Launcher Cards & Hold-Guidance Toast (`ADR-001` / `ADR-007`):** `#launcher-view, #launcher-view *` enforces `touch-action: pan-y` while game cards require a stationary `350ms` hold (`<= 26px` drift) with a radial SVG progress ring (`r = 32`) and a non-blocking, scroll-filtered hold-guidance toast (`#launcher-hold-hint`), allowing vertical touch scrolling from anywhere on screen without accidental game launches.
    * **CVD-Safe Luminance-Staircased Palette & "Never Hue Alone" Dual-Coding (`ADR-003`):** All Tier 1 interactive sprites, sorting tokens, and controls import a 6-color CIE $L^*$ luminance-staircased palette (`#fde02e`, `#24cc78`, `#e66608`, `#0b74ba`, `#a51826`, `#4e1877`), high-contrast paired fill-text tokens (`ZTK_TEXT_ON_FILL`), and inline SVG geometric dual-coding emblems (`ZTK_DUAL_CUES.renderEmblem()`) from `src/palette.js`, while leaving Tier 2 Open Biome environmental backdrops open to per-game variety.
    * **Palm-Rest Multi-Touch Debouncing:** Toddlers frequently rest the thumb or palm of one hand on the screen bezel while dragging with their index finger. Pointer event handlers track active `pointerId` values independently rather than aborting drag state on secondary touch events.
    * **Zero Failure Punishment:** No countdown timers, no "Game Over" states, and no harsh buzzer noises. Incorrect drops gently bounce back to the staging tray with a calm visual cue.
@@ -167,9 +167,9 @@ zero-telemetry-kids/
 ├── roadmap.md                 # Phased implementation roadmap & Montessori seed queue
 ├── index.html                 # Strict-CSP PWA shell, Parent Controls modals, & Dual-Corner Gate
 ├── manifest.json              # Standalone landscape PWA manifest
-├── sw.js                      # 100% pre-cached offline Service Worker (v25)
+├── sw.js                      # 100% pre-cached offline Service Worker (v26)
 ├── docs/
-│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003..ADR-006)
+│   ├── decisions/             # Cross-cutting Architecture Decision Records (ADR-001, ADR-003..ADR-007)
 │   └── foundry/               # Visual primitives, Montessori queue, & games/ living module design records
 └── src/
     ├── app.js                 # Core launcher, AudioContext synth, & SpeechSynthesis wrapper

@@ -9,7 +9,8 @@ import { ZTK_PROFICIENCIES } from './registry.js';
 
 export const PREFS_STORAGE_KEY = 'ztk_parent_prefs_v1';
 const PARENT_BTN_HOLD_MS = 1000;
-const SCROLL_CANCEL_PX = 10;
+const SCROLL_CANCEL_PX = 26;
+const PARENT_SCROLL_DELTA_GUARD_PX = 8;
 const PARENT_RING_CIRCUMFERENCE = 87.96;
 
 /**
@@ -110,6 +111,16 @@ export class ParentControlsController {
     this.onUpdatePrefs =
       typeof options.onUpdatePrefs === 'function' ? options.onUpdatePrefs : () => {};
     this.audioApi = options.audioApi || null;
+    this.onPrematureHold =
+      typeof options.onPrematureHold === 'function' ? options.onPrematureHold : () => {};
+    this.onHoldStart =
+      typeof options.onHoldStart === 'function' ? options.onHoldStart : () => {};
+    this.onModalOpen =
+      typeof options.onModalOpen === 'function' ? options.onModalOpen : () => {};
+    this.scrollCancelPx =
+      typeof options.scrollCancelPx === 'number' && options.scrollCancelPx > 0
+        ? options.scrollCancelPx
+        : SCROLL_CANCEL_PX;
 
     this.currentChallenge = null;
     this.inputBuffer = '';
@@ -168,9 +179,11 @@ export class ParentControlsController {
   _bindTriggerLongPress() {
     if (!this.triggerBtn) return;
 
+    const launcherEl = document.getElementById('launcher-view');
     let holdPointerId = null;
     let startX = 0;
     let startY = 0;
+    let startScrollTop = 0;
     let holdStartMs = 0;
     let rafId = null;
 
@@ -214,7 +227,9 @@ export class ParentControlsController {
       holdPointerId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
+      startScrollTop = launcherEl ? launcherEl.scrollTop : 0;
       holdStartMs = performance.now();
+      this.onHoldStart();
       this.triggerBtn.classList.add('is-holding');
       if (rafId !== null) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(tickHold);
@@ -223,14 +238,25 @@ export class ParentControlsController {
     this.triggerBtn.addEventListener('pointermove', (e) => {
       if (e.pointerId !== holdPointerId) return;
       const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-      if (dist > SCROLL_CANCEL_PX) {
+      if (dist > this.scrollCancelPx) {
         cancelHold();
       }
     });
 
     this.triggerBtn.addEventListener('pointerup', (e) => {
-      if (e.pointerId === holdPointerId) {
-        cancelHold();
+      if (e.pointerId !== holdPointerId) return;
+      const elapsed = performance.now() - holdStartMs;
+      const moveDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      const scrollDelta = launcherEl
+        ? Math.abs(launcherEl.scrollTop - startScrollTop)
+        : 0;
+      cancelHold();
+      if (
+        elapsed < PARENT_BTN_HOLD_MS &&
+        moveDist <= this.scrollCancelPx &&
+        scrollDelta < PARENT_SCROLL_DELTA_GUARD_PX
+      ) {
+        this.onPrematureHold('Press and hold Parents for 1 second');
       }
     });
 
@@ -327,6 +353,7 @@ export class ParentControlsController {
   }
 
   openMathGate() {
+    this.onModalOpen();
     if (this.feedbackTimer) {
       clearTimeout(this.feedbackTimer);
       this.feedbackTimer = null;
@@ -477,6 +504,7 @@ export class ParentControlsController {
   }
 
   openParentMenu() {
+    this.onModalOpen();
     this.renderParentMenu();
     if (this.menuModalEl) {
       this.menuModalEl.classList.add('open');

@@ -8,9 +8,9 @@
 - `const onPointerMove = (e) =>` -> Streams pointer delta coordinates exclusively for the latched activePointerId.
 - `const endDrag = (e) =>` -> Releases pointer capture and completes the drag transaction when the active pointer lifts or cancels.
 - `function shuffleArray(items)` -> Returns a shallow Fisher-Yates shuffled copy of an array for unbiased Hero Draft selection.
-- `class ZeroTelemetryApp` -> Core SPA controller coordinating the launcher view, 450ms radial hold-to-launch cards,
+- `class ZeroTelemetryApp` -> Core SPA controller coordinating the launcher view, 350ms radial hold-to-launch cards,
 - `const cancelHold = () =>` -> Aborts the active long-press timer and resets the radial SVG progress ring to zero.
-- `const tickHold = () =>` -> Advances the radial SVG progress ring each animation frame until CARD_LONG_PRESS_MS (450ms) elapses.
+- `const tickHold = () =>` -> Advances the radial SVG progress ring each animation frame until CARD_LONG_PRESS_MS (350ms) elapses.
 - `const resetVisuals = () =>` -> Cancels the parent-gate animation loop and resets corner progress rings.
 - `const evaluateGateState = () =>` -> Checks whether the required corner hold condition is met and drives the 2000ms countdown ring.
 - `const tick = (now) =>` -> Updates the parent-gate SVG stroke-dashoffset each frame until GATE_HOLD_MS (2000ms) completes.
