@@ -1,11 +1,11 @@
 /**
  * @file sw.js
- * @description Hardened Service Worker (v28) for Zero-Telemetry Kids.
+ * @description Hardened Service Worker (v29) for Zero-Telemetry Kids.
  *              Enforces 100% offline cache-first execution in production while preventing zero-byte cache poisoning.
  */
 
 // Increment cache version on shell or asset updates so activate() purges stale caches.
-const CACHE_NAME = 'zero-telemetry-kids-v28';
+const CACHE_NAME = 'zero-telemetry-kids-v29';
 
 // Must mirror every core shell file and src/registry.js module for Airplane Mode execution.
 const PRECACHE_ASSETS = [
@@ -29,7 +29,8 @@ const PRECACHE_ASSETS = [
   './src/games/barn-color-tablets.js',
   './src/games/hay-bale-seriation.js',
   './src/games/grain-cart-spindles.js',
-  './src/games/barn-loft-climber.js'
+  './src/games/barn-loft-climber.js',
+  './src/games/world-scale-compare.js'
 ];
 
 const HOST = self.location.hostname;

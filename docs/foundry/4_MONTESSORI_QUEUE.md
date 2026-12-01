@@ -89,6 +89,16 @@ To compile any item below in a single pass, prompt the agent:
 * **Skill:** Auditory pitch discrimination and pairing.
 * **Mechanic:** Tap hay bales on the left to hear a Web Audio pentatonic pitch, then drag it to the hay bale on the right that plays the identical frequency.
 
+### `M-11` — World Size Compare (`src/games/world-scale-compare.js`)
+* **Apparatus:** Montessori Sensorial Semantic Real-World Scale & Seriation (`M-11`).
+* **Skill:** Real-world size discrimination, mute-first relative scale recognition, and Smallest-to-Biggest seriation across 20 farm and everyday objects (`1.0 cm` Ladybug to `1250.0 cm` Barn).
+* **Mechanic:**
+  1. Render a `1000 x 560` inline SVG meadow stage with a mute-first **Dual-Circle Relative-Scale Emblem** in the top prompt pill (pulsing on mode switches and wrong taps/drops) and manual-only 3-stage toggling.
+  2. **Stage 1 (`Pair Tap`):** `2` equal-sized cards (`ratio >= 5.0`), locked in `3`-round batches (`BIGGER x 3`, then `SMALLER x 3`).
+  3. **Stage 2 (`Group Pick`):** `3` or `4` equal-sized cards; tap the extremum clearing all distractors by `>= sqrt(10)` (`3.1623x`), allowing comparable-scale distractors.
+  4. **Stage 3 (`Order Scale`):** Drag `3` or `4` cards (adjacent steps `>= 3.1623x`) into locked left-to-right `Smallest -> Biggest` pedestal slots using single-`pointerId` `getScreenCTM()` projection.
+  5. **Shared-Baseline Reveal:** Morph sprites onto `y = 468` using clamped power-law height scaling (`H_min >= 36`) and insert non-subjective `<` / `>` inequality medallions (`2400 ms` hold with `280 ms` tap-to-expedite guard).
+
 ---
 
 ## Kinematic Action & Intuitive Physics Queue (Track 3)

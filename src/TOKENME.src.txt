@@ -1,27 +1,27 @@
 # TOKENME_VERSION: 2.1
-# STATE_ROOT: cfafa3f8
+# STATE_ROOT: 2465c904
 # ADR_COUNT: 6
 
 # === [PURPOSE] ===
-SYSTEM: PWA shell services, ADR-003 palette, Parent Controls, and 13 standalone ES6 mini-games.
+SYSTEM: PWA shell services, ADR-003 palette, Parent Controls, and 14 standalone ES6 mini-games.
 BOUNDARY: Vanilla ES6 + inline SVG; games route audio/speech via shell audioApi/speechApi.
-RUNTIME: Browser ES6 Modules, Pointer Events, Web Audio/Speech API, localStorage
+RUNTIME: Browser ES6 Modules, Pointer Events, Web Audio/Speech API, localStorage [#sig:69ebc4]
 
 # === [TOPOLOGY] ===
 src/app.js::ZeroTelemetryApp -> src/registry.js::GAME_REGISTRY : renders cards & lazy-loads games
 src/app.js::ZeroTelemetryApp -> src/parent-controls.js::ParentControlsController : 1s hold, math gate, mute
 src/app.js::ZeroTelemetryApp -> src/install-helper.js::initInstallHelper : Android/iOS install banner
 src/registry.js::GAME_REGISTRY -> src/palette.js::ZTK_PALETTE : ADR-003 tokens & dual-cue emblems
-src/app.js::launchGame -> src/games/*.js::mount : mounts game with shell audioApi/speechApi
+src/app.js::launchGame -> src/games/world-scale-compare.js::mount : mounts game with shell audioApi/speechApi
 
 # === [FILES] ===
 | Path & Span | Archetype & Budget | Hash (`content:struct`) | Deterministic AST / Structural Signature | Declarative Role & Invariants |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/app.js` `[L1-L982]` | `DOMAIN_CODE` (<=315 B) | `74702115:d8bfc7` | `exp=PointerManager; cls=SoundEngine,SpeechEngine,ZeroTelemetryApp; fn=shuffleArray; m=playNote,playSuccessChord,playGentleThud,speak,cancel,attachDrag` | SPA launcher, Web Audio synth, 0.85-0.90x SpeechEngine, palm-safe PointerManager, 350ms/26px hold-to-play cards with toast, 2s dual-corner exit gate, and localStorage favorites. |
+| `src/app.js` `[L1-L982]` | `DOMAIN_CODE` (<=315 B) | `74702115:d8bfc7` | `exp=PointerManager; cls=SoundEngine,SpeechEngine,ZeroTelemetryApp; fn=shuffleArray; m=launchGame,playNote,playSuccessChord,playGentleThud,speak,cancel,attachDrag` | SPA launcher, Web Audio synth, 0.85-0.90x SpeechEngine, palm-safe PointerManager, 350ms/26px hold-to-play cards with toast, 2s dual-corner exit gate, and localStorage favorites. |
 | `src/install-helper.js` `[L1-L75]` | `DOMAIN_CODE` (<=103 B) | `f43c59e1:82174b` | `exp=initInstallHelper` | OS-aware Android 1-tap and iOS/iPadOS Safari install banner; auto-hides in standalone mode. |
 | `src/palette.js` `[L1-L178]` | `DOMAIN_CODE` (<=187 B) | `097ac1cf:3d48c8` | `exp=ZTK_PALETTE,ZTK_TINTS,ZTK_TEXT_ON_FILL,ZTK_CORE_COLORS,renderDualCueEmblem,ZTK_DUAL_CUES` | Frozen ADR-003 CIE L* luminance-staircased 6-color palette, paired high-contrast fill ink tokens, and centered SVG dual-coding emblem renderer. |
 | `src/parent-controls.js` `[L1-L634]` | `DOMAIN_CODE` (<=284 B) | `3383b1dd:502ddf` | `exp=PREFS_STORAGE_KEY,loadParentPrefs,saveParentPrefs,generateMathChallenge,ParentControlsController; m=init,openMathGate,toggleMasterMute` | Math-gated Parent Controls (ADR-006/007): 1000ms hold trigger, custom keypad (a+/-b)*c gate, Master Audio Mute, and opt-out game visibility with 1-game safety floor. |
-| `src/registry.js` `[L1-L378]` | `DOMAIN_CODE` (<=249 B) | `a69620e2:142e16` | `exp=ZTK_SKILLS,ZTK_PROFICIENCIES,GAME_REGISTRY` | Declarative 13-game catalog ordered by ascending Stage 1 difficultyTier (1..4) with ADR-006 skill/proficiency tags, ADR-003 SVG icons, and lazy dynamic import() loaders. |
+| `src/registry.js` `[L1-L408]` | `DOMAIN_CODE` (<=257 B) | `88c082ff:d785be` | `exp=ZTK_SKILLS,ZTK_PROFICIENCIES,GAME_REGISTRY` | Declarative 14-game catalog ordered by ascending Stage 1 difficultyTier (1..4) with ADR-006 skill/proficiency tags, ADR-003 SVG icons, and lazy dynamic import() loaders. |
 | `src/games/barn-color-tablets.js` `[L1-L1007]` | `DOMAIN_CODE` (<=323 B) | `096d8ace:7ae70d` | `exp=BarnColorTabletsGame; fn=shuffle,shuffleNonMonotonic; m=mount,unmount,_clientToWorld,_runTween` | M-02 Montessori Color Tablets (Box 2 & 3): Stage 1 pairs 6 ADR-003 hues with dual-cue emblems into stalls; Stage 2 grades 5 shades of one hue lightest-to-darkest. |
 | `src/games/barn-loft-climber.js` `[L1-L1246]` | `DOMAIN_CODE` (<=340 B) | `6416de36:bb5068` | `exp=BarnLoftClimberGame; fn=clamp,numberToSpoken; m=mount,unmount,_updateRockerDir,_clientXToWorldX` | K-06 Barn Loft Climber: non-punitive 1000x560 SVG vertical platformer with rocker steering, auto-bounce hay platforms, safety-net wagon, and Stage 2 jump/critters. |
 | `src/games/barn-shape-sort.js` `[L1-L465]` | `DOMAIN_CODE` (<=260 B) | `9aab6520:b500e5` | `exp=BarnShapeSortGame; fn=shuffle; m=mount,unmount,startNewRound,_lockTokenToTarget` | L-01 Barn Shape Sort: drag shapes into barn doors across 3 levels (color+shape -> shape-only -> 12 shapes) with 96px targets and +24px magnetic snap. |
@@ -35,3 +35,4 @@ src/app.js::launchGame -> src/games/*.js::mount : mounts game with shell audioAp
 | `src/games/sprinkler-sprout-defense.js` `[L1-L1136]` | `DOMAIN_CODE` (<=330 B) | `67555e57:2091e3` | `exp=SprinklerSproutDefenseGame; fn=toStageColor,shuffleRow; m=mount,unmount,_startWave` | K-02 Sprinkler Sprout Defense: 2D horizontal alignment watering overhead clouds/sprouts (Stage 1 open watering; Stage 2 ADR-003 dual-coded color filtering). |
 | `src/games/tractor-harvest-count.js` `[L1-L603]` | `DOMAIN_CODE` (<=280 B) | `8e04711a:2a75da` | `exp=TractorHarvestCountGame; fn=shuffle; m=mount,unmount,_drawNextNumberFromMarbleBag,startRound` | L-02 Tractor Harvest Count: 1-to-1 correspondence counting (1-10) loading crops into numbered wagons with spoken count feedback across 3 progressive levels. |
 | `src/games/tractor-hill-hauler.js` `[L1-L1302]` | `DOMAIN_CODE` (<=340 B) | `7b74432a:439756` | `exp=TractorHillHaulerGame; m=mount,unmount,_getTerrainY,_getTerrainSlopeDerivative,_resetCargo` | K-04 Tractor Hill Hauler: dual-pedal (GO/SLOW) Newtonian hill-climbing physics with procedural terrain and tumbling pumpkin cargo balance. |
+| `src/games/world-scale-compare.js` `[L1-L1909]` | `DOMAIN_CODE` (<=375 B) | `bc78a843:a16516` | `exp=WorldScaleCompareGame; fn=buildChainSampler,sampleScaleChain,generateStage1Round,generateStage2Round,generateStage3Round,computeRevealHeights; m=mount,unmount,_clientToWorld,_runTween` | M-11 World Size Compare: mute-first semantic real-world scale across 20 objects (1.0cm Ladybug to 1250cm Barn) with >=3.1623x half-decade separation, Dual-Circle target emblem, 3 manual stages (Pair Tap, Group Pick, Order Scale), and clamped power-law </> baseline reveal. |

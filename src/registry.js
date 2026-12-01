@@ -14,6 +14,7 @@ export const ZTK_SKILLS = Object.freeze([
   'Colors',
   'Light-to-Dark Grading',
   'Size Discrimination',
+  'Real-World Scale',
   'Spatial Fit',
   'Size & Ordering',
   'Timing & Rhythm',
@@ -157,6 +158,35 @@ export const GAME_REGISTRY = [
       '<rect x="34" y="16" width="28" height="14" rx="4" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#0f172a" stroke-width="3.5"/>' +
       '</svg>',
     loader: () => import('./games/hay-bale-seriation.js')
+  },
+  {
+    id: 'world-scale-compare',
+    title: 'World Size Compare',
+    category: 'Montessori Sensorial',
+    ageBracket: '3-6 yrs',
+    difficultyTier: 1,
+    skills: ['Size Discrimination', 'Real-World Scale'],
+    requires: ['Tap Only'],
+    description: 'Compare real-world sizes of familiar farm and everyday objects, from ladybugs to barns. Stage 1 taps bigger or smaller pairs, Stage 2 picks from a group, and Stage 3 orders smallest to biggest.',
+    accentColor: ZTK_PALETTE.SKY_BLUE,
+    iconSvg:
+      '<svg viewBox="0 0 96 96" width="88" height="88">' +
+      '<line x1="6" y1="78" x2="90" y2="78" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="18" cy="61" r="4" fill="#0f172a"/>' +
+      '<ellipse cx="18" cy="70" rx="8" ry="8" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="2.5"/>' +
+      '<line x1="18" y1="62" x2="18" y2="78" stroke="#0f172a" stroke-width="2"/>' +
+      '<circle cx="14.5" cy="69" r="1.5" fill="#0f172a"/>' +
+      '<circle cx="21.5" cy="69" r="1.5" fill="#0f172a"/>' +
+      '<path d="M41 51 L32 58 L41 65" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M68 20 L82 32 L88 46 V78 H48 V46 L54 32 Z" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M47 47 L54 32 L68 20 L82 32 L89 47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="62" y="34" width="12" height="10" rx="2" fill="' + ZTK_PALETTE.SUN_YELLOW + '" stroke="#ffffff" stroke-width="2"/>' +
+      '<rect x="57" y="54" width="22" height="24" fill="' + ZTK_PALETTE.BARN_RED + '" stroke="#ffffff" stroke-width="2.5"/>' +
+      '<line x1="68" y1="54" x2="68" y2="78" stroke="#ffffff" stroke-width="2"/>' +
+      '<line x1="57" y1="54" x2="79" y2="78" stroke="#ffffff" stroke-width="2"/>' +
+      '<line x1="79" y1="54" x2="57" y2="78" stroke="#ffffff" stroke-width="2"/>' +
+      '</svg>',
+    loader: () => import('./games/world-scale-compare.js')
   },
   {
     id: 'pasture-fence-hopper',

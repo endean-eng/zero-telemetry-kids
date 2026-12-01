@@ -1,17 +1,17 @@
 # TOKENME_VERSION: 2.1
-# STATE_ROOT: 6f41cc1c
+# STATE_ROOT: 2c5ffbe9
 # ADR_COUNT: 6
 
 # === [PURPOSE] ===
 SYSTEM: Architectural Decision Records (ADRs), Foundry specs, and per-game living design records.
 BOUNDARY: Cross-cutting rules in docs/decisions/ADR-*.md; single-game specs in docs/foundry/games/.
-RUNTIME: Markdown Specs (Human & Agentic Foundry Governance)
+RUNTIME: Markdown Specs (Human & Agentic Foundry Governance) [#sig:52e611]
 
 # === [TOPOLOGY] ===
-docs/decisions/ADR-003_*::ZTK_PALETTE -> docs/foundry/3_VISUAL_PRIMITIVES.md::Palette : codifies CVD-safe colors & SVG cues
-docs/decisions/ADR-004_*::ScopeBoundary -> docs/foundry/games/*.md::DesignRecord : separates ADRs from per-game docs
-docs/foundry/2_ENGINE_CONTRACT.md::mount/unmount -> docs/foundry/4_MONTESSORI_QUEUE.md::Queue : governs module compilation
-docs/decisions/ADR-002_*::PanYLongPress -> docs/decisions/ADR-007_*::HoldErgonomics : refines 350ms dwell, 26px drift, toast
+docs/decisions/ADR-003_2026-11-25_CVD-Safe-Luminance-Staircased-Palette-And-Dual-Coding.md::ZTK_PALETTE -> docs/foundry/3_VISUAL_PRIMITIVES.md::Palette : codifies CVD-safe colors & SVG cues
+docs/decisions/ADR-004_2026-11-27_ADR-Scope-Boundary-And-Module-Design-Records.md::ScopeBoundary -> docs/foundry/games/M-11_world-scale-compare.md::DesignRecord : separates ADRs from per-game docs
+docs/foundry/2_ENGINE_CONTRACT.md::mount -> docs/foundry/4_MONTESSORI_QUEUE.md::Queue : governs module compilation
+docs/decisions/ADR-002_2026-11-18_Launcher-Touch-Action-Pan-Y-And-Long-Press-Launch.md::PanYLongPress -> docs/decisions/ADR-007_2026-11-29_Launcher-Hold-Ergonomics-And-Non-Blocking-Hold-Guidance-Toast.md::HoldErgonomics : refines 350ms dwell, 26px drift, toast
 
 # === [FILES] ===
 | Path & Span | Archetype & Budget | Hash (`content:struct`) | Deterministic AST / Structural Signature | Declarative Role & Invariants |
@@ -24,7 +24,7 @@ docs/decisions/ADR-002_*::PanYLongPress -> docs/decisions/ADR-007_*::HoldErgonom
 | `docs/decisions/ADR-007_2026-11-29_Launcher-Hold-Ergonomics-And-Non-Blocking-Hold-Guidance-Toast.md` `[L1-L75]` | `SPEC_DOC` (<=88 B) | `23b7e4f3:eb7224` | `secs=ADR-007: Launcher Hold-to-La, 1. Context & Problem Stateme, 2. Decision & Governing Mech, 2.1 Expanded JS Drift Tolera, 2.2 Non-Blocking, Scroll-Fil...` | Refines launcher hold to 350ms dwell, 26px drift tolerance, and non-blocking hint toast. |
 | `docs/foundry/2_ENGINE_CONTRACT.md` `[L1-L73]` | `SPEC_DOC` (<=95 B) | `c4f73592:841022` | `secs=`2_ENGINE_CONTRACT.md` — Plu, 1. Required ES6 Class Export, 2. Mandatory Lifecycle & Erg` | Defines required ES6 game class export, mount/unmount lifecycle, and motor/audio guardrails. |
 | `docs/foundry/3_VISUAL_PRIMITIVES.md` `[L1-L93]` | `SPEC_DOC` (<=105 B) | `a59cf9ec:d82ec7` | `secs=`3_VISUAL_PRIMITIVES.md` — H, 1. Canonical Luminance-Stair, 2. Reusable Inline SVG Templ, 2.1 Red Barn Target (`viewBo, 2.2 Green Row-Crop Tractor w...` | Canonical ADR-003 color table and reusable parametric inline SVG templates (barn, tractor, shapes). |
-| `docs/foundry/4_MONTESSORI_QUEUE.md` `[L1-L113]` | `SPEC_DOC` (<=113 B) | `e6ba3bd9:536e83` | `secs=`4_MONTESSORI_QUEUE.md` — Pu, Launch Triad (Phase 3 Module, `L-01` — Shape & Color Barn , `L-02` — Tractor Harvest Cou, `L-03` — Letter & Phonics Bu...` | Public-domain Montessori & early-childhood game seed specs (L-01..L-03, M-01..M-10) for single-pass compilation. |
+| `docs/foundry/4_MONTESSORI_QUEUE.md` `[L1-L123]` | `SPEC_DOC` (<=120 B) | `24e6140f:121a2b` | `secs=`4_MONTESSORI_QUEUE.md` — Pu, Launch Triad (Phase 3 Module, `L-01` — Shape & Color Barn , `L-02` — Tractor Harvest Cou, `L-03` — Letter & Phonics Bu...` | Montessori & physics game seed specs (L-01..L-03, M-01..M-11, K-05..K-06) for single-pass compilation. |
 | `docs/foundry/5_COLORING_SHEET_SPEC.md` `[L1-L119]` | `SPEC_DOC` (<=88 B) | `8dddecae:927f19` | `secs=`5_COLORING_SHEET_SPEC.md` —, 1. Mandatory Root `<svg>` Ca, 2. Toddler Coloring Line-Art, 3. Reusable ZTK Visual Langu, 4. Strict Self-Contained Vec` | Printable US-Letter toddler coloring SVG spec with bold line-art and self-contained art. |
 | `docs/foundry/games/K-02_sprinkler-sprout-defense.md` `[L1-L27]` | `SPEC_DOC` (<=88 B) | `dfc03dce:a5d264` | `secs=K-02 Module Design Record: S, 1. Current Design Contract (, 2. Rejected Approaches & Des` | K-02 living design record: 2D alignment watering and Stage 2 dual-coded color filtering. |
 | `docs/foundry/games/K-05_bulldozer-quarry-push.md` `[L1-L49]` | `SPEC_DOC` (<=88 B) | `53b59511:4d5cc0` | `secs=K-05 Module Design Record: Q, 1. Current Design Contract (, 1.1 Viewport, Palette & Notc, 1.2 Fixed Virtual Joystick &, 1.3 Continuous Local-Space U...` | K-05 design record: fixed virtual joystick, concave blade physics, and 3-stage quarry. |
@@ -33,3 +33,4 @@ docs/decisions/ADR-002_*::PanYLongPress -> docs/decisions/ADR-007_*::HoldErgonom
 | `docs/foundry/games/M-05_barn-color-tablets.md` `[L1-L21]` | `SPEC_DOC` (<=88 B) | `678e069a:5703d6` | `secs=M-02 Module Design Record: B, 1. Current Design Contract (, 2. Rejected Approaches & Des` | M-02 living design record: Color Box 2 dual-coded pairing and Box 3 luminance grading. |
 | `docs/foundry/games/M-06_hay-bale-seriation.md` `[L1-L23]` | `SPEC_DOC` (<=88 B) | `6b3e7607:b4f9f4` | `secs=M-03 Module Design Record: H, 1. Current Design Contract (, 2. Rejected Approaches & Des` | M-03 design record: Pink Tower / Brown Stair 4-tier guided & 5-tier free stacking. |
 | `docs/foundry/games/M-07_grain-cart-spindles.md` `[L1-L21]` | `SPEC_DOC` (<=88 B) | `f141c35d:00b67b` | `secs=M-04 Module Design Record: G, 1. Current Design Contract (, 2. Rejected Approaches & Des` | M-04 design record: Montessori Spindle Box teaching zero and exact-pool remainder math. |
+| `docs/foundry/games/M-11_world-scale-compare.md` `[L1-L25]` | `SPEC_DOC` (<=88 B) | `495f9374:5c4545` | `secs=M-11 Module Design Record: W, 1. Current Design Contract (, 2. Rejected Approaches & Des` | M-11 design record: 20-item semantic scale compare, 3 stages, and clamped </> reveal. |

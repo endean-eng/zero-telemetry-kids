@@ -128,6 +128,20 @@
 - `const onKeyDown = (e) =>` -> No docstring summary
 - `const onKeyUp = (e) =>` -> No docstring summary
 
+## src/games/world-scale-compare.js
+- `function shuffleInPlace(arr)` -> No docstring summary
+- `function shuffle(arr)` -> No docstring summary
+- `function swapPop(arr, idx)` -> No docstring summary
+- `function isMonotonic(items)` -> No docstring summary
+- `function shuffleNonMonotonic(items)` -> No docstring summary
+- `function buildChainSampler(maxLen, minRatio)` -> No docstring summary
+- `function sampleScaleChain(sampler, len)` -> No docstring summary
+- `function generateStage1Round(targetMode, lastWinnerId, lastPairKey)` -> No docstring summary
+- `function generateStage2Round(targetMode, count, lastWinnerId)` -> No docstring summary
+- `function generateStage3Round(count, lastWinnerId, lastPairKey)` -> No docstring summary
+- `function computeRevealHeights(entries)` -> No docstring summary
+- `export default class WorldScaleCompareGame` -> Montessori Sensorial mini-game teaching semantic real-world scale across 3 manual stages.
+
 ## src/install-helper.js
 - `export function initInstallHelper(bannerEl)` -> No docstring summary
 

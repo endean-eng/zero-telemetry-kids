@@ -1,24 +1,24 @@
 # TOKENME_VERSION: 2.1
-# STATE_ROOT: fd33a8f0
+# STATE_ROOT: f7204f8f
 # ADR_COUNT: 6
 
 # === [PURPOSE] ===
 SYSTEM: Air-gapped, zero-telemetry offline PWA preschool game commons (ages 3-5) with Montessori and physics modules.
 BOUNDARY: Pure client-side HTML5, vanilla ES6+ modules, inline SVG, Web Audio/Speech; zero npm deps, zero network beacons.
-RUNTIME: Modern Browser PWA (ES6 Modules, Service Worker CacheStorage, Web Audio API, Web Speech API)
+RUNTIME: Modern Browser PWA (ES6 Modules, Service Worker CacheStorage, Web Audio API, Web Speech API) [#sig:163630]
 
 # === [TOPOLOGY] ===
-index.html::module -> src/app.js::ZeroTelemetryApp : boots SPA launcher, audio/speech, parent gate
-src/app.js::GAME_REGISTRY -> src/registry.js::loader : lazy ES6 import() of 13 game modules
-src/app.js::ParentControls -> src/parent-controls.js::loadParentPrefs : math-gated mute & visibility
-sw.js::PRECACHE_ASSETS -> index.html::manifest.json : cache-first offline precache of shell + games
-.github/workflows/trigger-site-deploy.yml::notify -> kids-deaninno-site::dispatch : deploys mirror
+index.html::app-root -> src/app.js::ZeroTelemetryApp : boots SPA launcher, audio/speech, parent gate
+src/app.js::ZeroTelemetryApp -> src/registry.js::GAME_REGISTRY : lazy ES6 import() of 14 game modules
+src/app.js::ZeroTelemetryApp -> src/parent-controls.js::ParentControlsController : math-gated mute & visibility
+sw.js::PRECACHE_ASSETS -> manifest.json::start_url : cache-first offline precache of shell + games
+.github/workflows/trigger-site-deploy.yml::notify-kids-site -> kids-deaninno-site::dispatch : deploys mirror
 
 # === [SHARDS] ===
 | Scope | Shard Mount Path | Trigger Reason | Files | Est. Tokens | Child `STATE_ROOT` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `docs/` | `./docs/TOKENME.docs.txt` | `MONOLITH_EJECT(1787t)` | 17 | ~1991t | `6f41cc1c` |
-| `src/` | `./src/TOKENME.src.txt` | `MONOLITH_EJECT(999t)` | 18 | ~1202t | `cfafa3f8` |
+| `docs/` | `./docs/TOKENME.docs.txt` | `MONOLITH_EJECT(2221t)` | 18 | ~2774t | `2c5ffbe9` |
+| `src/` | `./src/TOKENME.src.txt` | `MONOLITH_EJECT(1918t)` | 19 | ~2449t | `2465c904` |
 
 # === [ADRS] ===
 | Record ID | Date | Status & Supersession | Leaf Hash | Decision Artifact (`[RecordID]_[ISODate]_[TitleSlug].md`) |
@@ -39,8 +39,8 @@ sw.js::PRECACHE_ASSETS -> index.html::manifest.json : cache-first offline precac
 | `AGENTS.md` `[L1-L63]` | `SPEC_DOC` (<=88 B) | `e6103e5e:8cb488` | `secs=`zero-telemetry-kids` — Agen, 1. Zero-Telemetry & Air-Gapp, 2. Procedural Vector & Zero-, 3. Preschool Motor & Cogniti, 4. Epistemic Synchronization` | Governing invariants: CSP, zero-deps, inline SVG, motor ergonomics, ADR-003/006. |
 | `LICENSE` `[L1-L44]` | `DOMAIN_CODE` (<=88 B) | `4ae3ffc1:3b7fe5` | `secs=Dual License, Part I: MIT License, Part II: CC-BY 4.0` | Dual license: MIT for executable code; CC-BY 4.0 for docs, specs, and SVG assets. |
 | `PRIVACY.md` `[L1-L65]` | `SPEC_DOC` (<=88 B) | `a5ee35d6:7a3baf` | `secs=Privacy Policy — Zero-Teleme, 1. Executive Summary: The Ze, 2. What Data We Do NOT Colle, 3. Local Storage & Client-St, 4. Infrastructure & Hosting ...` | Zero-telemetry & COPPA privacy guarantee; documents local-only storage keys. |
-| `README.md` `[L1-L191]` | `SPEC_DOC` (<=144 B) | `3c98c482:5188cf` | `secs=Zero-Telemetry Kids (`endean, 👨‍👩‍👧‍👦 Quick Launch for Par, 🚀 [**Click Here to Launch & , Why We Built This for Famili, How to Save for Offline Play...` | Dual-track guide: parent offline install onboarding (top 20%) and EV/agentic pipeline architecture case study (bottom 80%). |
+| `README.md` `[L1-L191]` | `SPEC_DOC` (<=144 B) | `c05e5f44:7239f1` | `secs=Zero-Telemetry Kids (`endean, 👨‍👩‍👧‍👦 Quick Launch for Par, 🚀 [**Click Here to Launch & , Why We Built This for Famili, How to Save for Offline Play...` | Dual-track guide: parent offline install onboarding (top 20%) and EV/agentic pipeline architecture case study (bottom 80%). |
 | `index.html` `[L1-L1325]` | `DOMAIN_CODE` (<=337 B) | `b04a463f:8357b7` | `csp=strict-self; vars=--ztk-*; ids=app-root,install-banner,launcher-hold-hint,launcher-view,hero-grid,game-grid,stage-view,gate-left,gate-right,game-mount,parent-math-modal,parent-menu-modal; script=src/app.js` | Air-gapped PWA shell with locked CSP, ADR-003 CSS palette tokens, pan-y scroll-safe launcher, 2s dual-corner exit gate, math-gated Parent Controls modals, and portrait rotation overlay. |
 | `manifest.json` `[L1-L25]` | `BUILD_CONFIG` (<=53 B) | `805e9656:7efa0f` | `json_keys=[name, short_name, description, start_url, scope, display]` | Standalone landscape PWA manifest with inline SVG. |
-| `roadmap.md` `[L1-L87]` | `SPEC_DOC` (<=103 B) | `6bbb1ae1:14a8a7` | `secs=`zero-telemetry-kids` — Impl, Phase 1: Repository & Contex, Phase 2: PWA Shell, Audio Sy, Phase 3: Initial 3 Launch Mi, Phase 4: `deaninno.com/kids`...` | Phased roadmap: PWA shell, launch triad, Montessori queue (M-01..M-10), and physics (K-01..K-06). |
-| `sw.js` `[L1-L163]` | `DOMAIN_CODE` (<=173 B) | `c1a76d7c:c46e31` | `const=CACHE_NAME(v28),PRECACHE_ASSETS,IS_LOCAL_DEV; fn=putIfNonEmpty,cacheNetworkResponse; events=install,activate,fetch` | Cache-first offline Service Worker (network-first on localhost/LAN); strips encoding headers and rejects 0-byte responses to prevent cache poisoning. |
+| `roadmap.md` `[L1-L88]` | `SPEC_DOC` (<=103 B) | `cd31232c:14a8a7` | `secs=`zero-telemetry-kids` — Impl, Phase 1: Repository & Contex, Phase 2: PWA Shell, Audio Sy, Phase 3: Initial 3 Launch Mi, Phase 4: `deaninno.com/kids`...` | Phased roadmap: PWA shell, launch triad, Montessori queue (M-01..M-11), and physics (K-01..K-06). |
+| `sw.js` `[L1-L164]` | `DOMAIN_CODE` (<=173 B) | `3471f1db:a7d158` | `const=CACHE_NAME(v29),PRECACHE_ASSETS,IS_LOCAL_DEV; fn=putIfNonEmpty,cacheNetworkResponse; events=install,activate,fetch` | Cache-first offline Service Worker (network-first on localhost/LAN); strips encoding headers and rejects 0-byte responses to prevent cache poisoning. |
