@@ -1,11 +1,11 @@
 /**
  * @file sw.js
- * @description Hardened Service Worker (v26) for Zero-Telemetry Kids.
+ * @description Hardened Service Worker (v28) for Zero-Telemetry Kids.
  *              Enforces 100% offline cache-first execution in production while preventing zero-byte cache poisoning.
  */
 
 // Increment cache version on shell or asset updates so activate() purges stale caches.
-const CACHE_NAME = 'zero-telemetry-kids-v26';
+const CACHE_NAME = 'zero-telemetry-kids-v28';
 
 // Must mirror every core shell file and src/registry.js module for Airplane Mode execution.
 const PRECACHE_ASSETS = [
@@ -32,6 +32,41 @@ const PRECACHE_ASSETS = [
   './src/games/barn-loft-climber.js'
 ];
 
+const HOST = self.location.hostname;
+const IS_LOCAL_DEV =
+  HOST === 'localhost' ||
+  HOST === '127.0.0.1' ||
+  HOST === '[::1]' ||
+  HOST === '::1' ||
+  HOST.indexOf('192.168.') === 0 ||
+  HOST.indexOf('10.') === 0;
+
+/**
+ * Validates and stores a non-empty HTTP 200 response in CacheStorage.
+ * Strips content-encoding and content-length headers because arrayBuffer() yields decoded bytes
+ * whose byte length may differ from the original compressed wire headers.
+ * @param {Cache} cache - Target CacheStorage bucket.
+ * @param {Request|string} key - Cache lookup key or request.
+ * @param {Response} response - Network response to validate and persist.
+ * @returns {Promise<void>}
+ */
+async function putIfNonEmpty(cache, key, response) {
+  if (!response || response.status !== 200) return;
+  const buf = await response.arrayBuffer();
+  if (buf.byteLength === 0) return;
+  const headers = new Headers(response.headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
+  await cache.put(
+    key,
+    new Response(buf, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: headers
+    })
+  );
+}
+
 // Bypass HTTP cache during install and reject 0-byte responses to prevent offline cache poisoning.
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -39,14 +74,7 @@ self.addEventListener('install', (event) => {
       return Promise.all(
         PRECACHE_ASSETS.map((url) =>
           fetch(new Request(url, { cache: 'reload' }))
-            .then(async (res) => {
-              if (res && res.status === 200) {
-                const buf = await res.clone().arrayBuffer();
-                if (buf.byteLength > 0) {
-                  return cache.put(url, res);
-                }
-              }
-            })
+            .then((res) => putIfNonEmpty(cache, url, res))
             .catch(() => null)
         )
       );
@@ -72,18 +100,21 @@ self.addEventListener('activate', (event) => {
 });
 
 /**
- * Validates that a network HTTP 200 response contains a non-empty payload before storing it in CacheStorage.
- * Prevents transient dev-server or interrupted network responses from poisoning the offline PWA cache with 0-byte files.
- * @param {Request} request Normalized fetch Request key.
- * @param {Response} networkResponse Fresh network Response to validate and clone.
- * @returns {Promise<Response>} Original networkResponse passed through for immediate client consumption.
+ * Clones and caches a valid HTTP 200 network response asynchronously while extending SW lifetime.
+ * @param {Request} request - Original GET request used as cache key.
+ * @param {Response} networkResponse - Live response returned to the caller.
+ * @param {FetchEvent} [event] - FetchEvent whose waitUntil() keeps the worker alive during cache write.
+ * @returns {Response} The original networkResponse passed through for immediate consumption.
  */
-async function cacheNetworkResponse(request, networkResponse) {
+function cacheNetworkResponse(request, networkResponse, event) {
   if (networkResponse && networkResponse.status === 200) {
-    const buf = await networkResponse.clone().arrayBuffer();
-    if (buf.byteLength > 0) {
-      const clone = networkResponse.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+    const clone = networkResponse.clone();
+    const writePromise = caches
+      .open(CACHE_NAME)
+      .then((cache) => putIfNonEmpty(cache, request, clone))
+      .catch(() => null);
+    if (event && typeof event.waitUntil === 'function') {
+      event.waitUntil(writePromise);
     }
   }
   return networkResponse;
@@ -107,20 +138,11 @@ self.addEventListener('fetch', (event) => {
     });
   }
 
-  const host = self.location.hostname;
-  const isLocalDev =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host === '[::1]' ||
-    host === '::1' ||
-    host.indexOf('192.168.') === 0 ||
-    host.indexOf('10.') === 0;
-
   // Use network-first on local/LAN hosts so developer edits appear immediately without stale SW caches.
-  if (isLocalDev) {
+  if (IS_LOCAL_DEV) {
     event.respondWith(
       fetch(new Request(request, { cache: 'no-store' }))
-        .then((networkResponse) => cacheNetworkResponse(request, networkResponse))
+        .then((networkResponse) => cacheNetworkResponse(request, networkResponse, event))
         .catch(() => caches.match(request, { ignoreSearch: true }))
     );
     return;
@@ -134,7 +156,7 @@ self.addEventListener('fetch', (event) => {
       }
 
       return fetch(request).then((networkResponse) =>
-        cacheNetworkResponse(request, networkResponse)
+        cacheNetworkResponse(request, networkResponse, event)
       );
     })
   );

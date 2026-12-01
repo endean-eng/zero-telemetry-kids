@@ -6,7 +6,7 @@
  *              100% pure ASCII with Unicode escapes and zero template literals.
  */
 
-import { ZTK_PALETTE, ZTK_TINTS, ZTK_TEXT_ON_FILL, ZTK_DUAL_CUES } from '../palette.js';
+import { ZTK_PALETTE, ZTK_CORE_COLORS, ZTK_DUAL_CUES } from '../palette.js';
 
 const PENTATONIC_SCALE = [
   261.63, // C4
@@ -38,45 +38,39 @@ const NUMBER_WORDS = [
   'Twelve'
 ];
 
-const STAGE1_WATER_COLOR = {
-  id: 'blue',
-  label: 'BLUE',
-  hex: ZTK_PALETTE.SKY_BLUE,
-  lightHex: ZTK_TINTS.SKY_BLUE,
-  dropletHex: ZTK_PALETTE.SKY_BLUE,
-  dropletHighlightHex: ZTK_TINTS.SKY_BLUE,
-  textOnFill: ZTK_TEXT_ON_FILL.SKY_BLUE
-};
+/**
+ * Maps a ZTK_CORE_COLORS entry ID into a Stage 1/2 sprinkler target descriptor.
+ * @param {string} id - Canonical color identifier ('blue', 'yellow', 'orange', 'purple').
+ * @returns {{id: string, label: string, shapeLabel: string, hex: string, tint: string, textOnFill: string}}
+ */
+function toStageColor(id) {
+  const base = ZTK_CORE_COLORS.find((c) => c.id === id);
+  return {
+    id: base.id,
+    label: base.name.toUpperCase(),
+    shapeLabel: base.emblemId.toUpperCase(),
+    hex: base.hex,
+    tint: base.tint,
+    textOnFill: base.textOnFill
+  };
+}
 
-const STAGE2_COLORS = [
-  {
-    id: 'red',
-    label: 'RED',
-    hex: ZTK_PALETTE.BARN_RED,
-    lightHex: ZTK_TINTS.BARN_RED,
-    dropletHex: ZTK_PALETTE.BARN_RED,
-    dropletHighlightHex: ZTK_TINTS.BARN_RED,
-    textOnFill: ZTK_TEXT_ON_FILL.BARN_RED
-  },
-  {
-    id: 'yellow',
-    label: 'YELLOW',
-    hex: ZTK_PALETTE.SUN_YELLOW,
-    lightHex: ZTK_TINTS.SUN_YELLOW,
-    dropletHex: ZTK_PALETTE.SUN_YELLOW,
-    dropletHighlightHex: ZTK_TINTS.SUN_YELLOW,
-    textOnFill: ZTK_TEXT_ON_FILL.SUN_YELLOW
-  },
-  {
-    id: 'purple',
-    label: 'PURPLE',
-    hex: ZTK_PALETTE.PLUM_PURPLE,
-    lightHex: ZTK_TINTS.PLUM_PURPLE,
-    dropletHex: ZTK_PALETTE.PLUM_PURPLE,
-    dropletHighlightHex: ZTK_TINTS.PLUM_PURPLE,
-    textOnFill: ZTK_TEXT_ON_FILL.PLUM_PURPLE
+/**
+ * Shuffles a single sky target row in place using Fisher-Yates so cloud/bee order varies per wave.
+ * @param {Array<Object>} arr - Row specification objects to reorder in place.
+ */
+function shuffleRow(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
   }
-];
+}
+
+const STAGE1_WATER_COLOR = toStageColor('blue');
+
+const STAGE2_COLORS = ['yellow', 'orange', 'purple'].map(toStageColor);
 
 /**
  * Sprinkler sprout-watering mini-game with ZTK_PALETTE tokens and Stage 2 ZTK_DUAL_CUES emblems.
@@ -87,8 +81,29 @@ export default class SprinklerSproutDefenseGame {
     this.audio = null;
     this.speech = null;
     this.cleanups = [];
-    this.timers = [];
+    this.timers = new Set();
+    this.medallionPulseTimerId = null;
+    this.medallionPulseRafId = null;
+    this.scorePopTimerId = null;
     this.rafId = null;
+
+    this.stageEl = null;
+    this.svgEl = null;
+    this.repeatBtnEl = null;
+    this.levelBtnEl = null;
+    this.promptLabelEl = null;
+    this.scorePillEl = null;
+    this.medallionEl = null;
+    this.rainbowEl = null;
+    this.dropletsLayerEl = null;
+    this.targetsLayerEl = null;
+    this.particlesLayerEl = null;
+    this.cartGroupEl = null;
+    this._hudTargetKey = null;
+    this._renderedCartKey = null;
+    this._dropletTemplate = null;
+    this._lastCartTransform = '';
+    this._boundLoop = this._loop.bind(this);
 
     // Virtual 1000 x 560 landscape coordinate system
     this.worldWidth = 1000;
@@ -126,6 +141,12 @@ export default class SprinklerSproutDefenseGame {
     this.lastFrameTime = 0;
   }
 
+  /**
+   * Mounts the Sprinkler Sprout Defense stage into containerEl and starts the animation loop.
+   * @param {HTMLElement} containerEl - Shell-provided stage mount element.
+   * @param {Object} audioApi - Shell-injected AudioSynth instance.
+   * @param {Object} speechApi - Shell-injected VoicePrompt instance.
+   */
   mount(containerEl, audioApi, speechApi) {
     this.container = containerEl;
     this.audio = audioApi;
@@ -143,9 +164,47 @@ export default class SprinklerSproutDefenseGame {
   }
 
   _schedule(fn, delayMs) {
-    const id = setTimeout(fn, delayMs);
-    this.timers.push(id);
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      fn();
+    }, delayMs);
+    this.timers.add(id);
     return id;
+  }
+
+  /**
+   * Cancels any pending double-rAF medallion pulse restart and its cleanup timer.
+   */
+  _cancelMedallionPulse() {
+    if (this.medallionPulseRafId !== null) {
+      cancelAnimationFrame(this.medallionPulseRafId);
+      this.medallionPulseRafId = null;
+    }
+    if (this.medallionPulseTimerId !== null) {
+      clearTimeout(this.medallionPulseTimerId);
+      this.timers.delete(this.medallionPulseTimerId);
+      this.medallionPulseTimerId = null;
+    }
+  }
+
+  _clearTimers() {
+    this._cancelMedallionPulse();
+    this.timers.forEach((id) => clearTimeout(id));
+    this.timers.clear();
+    this.scorePopTimerId = null;
+  }
+
+  _getStagePromptText() {
+    if (this.level === 1) {
+      return 'Slide the sprinkler cart to water all the thirsty clouds!';
+    }
+    return 'Water the ' + this.targetColorObj.label + ' ' + this.targetColorObj.shapeLabel + ' clouds!';
+  }
+
+  _getLevelButtonLabel() {
+    return this.level === 1
+      ? '\u2605 Stage 1: Water All Clouds'
+      : '\u2605\u2605 Stage 2: Color Match';
   }
 
   _getActiveSprinklerPalette() {
@@ -162,6 +221,38 @@ export default class SprinklerSproutDefenseGame {
       if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el);
     });
     this.targets = [];
+
+    if (this.particlesLayerEl) {
+      this.particlesLayerEl.textContent = '';
+    }
+  }
+
+  /**
+   * Builds the SVG droplet template for the active stage, adding an inner dual-coded emblem in Stage 2
+   * so upward spray streams above the child's hand reinforce the active target without hue alone.
+   * @param {Object} palette - Active sprinkler target palette descriptor.
+   * @returns {SVGGElement} Cloned per fired droplet.
+   */
+  _buildDropletTemplate(palette) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    if (this.level === 1) {
+      g.innerHTML =
+        '<path d="M0 16 C-10 2, -12 -10, 0 -16 C12 -10, 10 2, 0 16 Z" fill="' +
+        palette.hex +
+        '" stroke="#0f172a" stroke-width="3"/>' +
+        '<circle cx="-3" cy="-6" r="3.5" fill="' +
+        palette.tint +
+        '"/>';
+    } else {
+      g.innerHTML =
+        '<path d="M0 20 C-14 4, -16 -12, 0 -20 C16 -12, 14 4, 0 20 Z" fill="' +
+        palette.hex +
+        '" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<g transform="translate(0, -2)">' +
+        ZTK_DUAL_CUES.renderEmblem(palette.id, palette.textOnFill, 0.8) +
+        '</g>';
+    }
+    return g;
   }
 
   _startWave(announce) {
@@ -172,46 +263,27 @@ export default class SprinklerSproutDefenseGame {
     this.rowDirs = [1, -1];
     this.rowSpeeds = this.level === 1 ? [52, 64] : [60, 78];
 
-    const targetsLayer = this.container.querySelector('#ssd-targets-layer');
-    if (!targetsLayer) return;
+    if (!this.targetsLayerEl) return;
+
+    let allRows;
+    let rowStartXs;
+    let spacingY;
 
     if (this.level === 1) {
       this.targetGoal = 8;
-      const cols = 4;
-      const rows = 2;
-      const spacingX = 185;
-      const startY = 148;
-      const spacingY = 98;
-
-      let idCounter = 0;
-      for (let r = 0; r < rows; r++) {
-        const rowStartX = r === 0 ? 155 : 225;
-        for (let c = 0; c < cols; c++) {
-          const tx = rowStartX + c * spacingX;
-          const ty = startY + r * spacingY;
-          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          g.innerHTML = this._buildThirstyCloudSvg();
-          g.setAttribute('transform', 'translate(' + tx + ', ' + ty + ')');
-          targetsLayer.appendChild(g);
-
-          this.targets.push({
-            id: idCounter++,
-            row: r,
-            type: 'cloud',
-            isTarget: true,
-            watered: false,
-            x: tx,
-            y: ty,
-            radius: 44,
-            wobbleMs: 0,
-            el: g
-          });
-        }
-      }
+      rowStartXs = [155, 225];
+      spacingY = 98;
+      const stage1Spec = { type: 'thirsty-cloud', colorObj: null, isTarget: true };
+      allRows = [
+        [stage1Spec, stage1Spec, stage1Spec, stage1Spec],
+        [stage1Spec, stage1Spec, stage1Spec, stage1Spec]
+      ];
     } else {
       this.targetColorObj = STAGE2_COLORS[(this.waveNumber - 1) % STAGE2_COLORS.length];
       const otherColors = STAGE2_COLORS.filter((c) => c.id !== this.targetColorObj.id);
       this.targetGoal = 4;
+      rowStartXs = [150, 220];
+      spacingY = 104;
 
       const topRowSpecs = [
         { type: 'cloud', colorObj: this.targetColorObj, isTarget: true },
@@ -225,74 +297,67 @@ export default class SprinklerSproutDefenseGame {
         { type: 'cloud', colorObj: otherColors[1], isTarget: false },
         { type: 'bee', colorObj: null, isTarget: false }
       ];
-
-      const shuffleRow = (arr) => {
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const temp = arr[i];
-          arr[i] = arr[j];
-          arr[j] = temp;
-        }
-      };
       shuffleRow(topRowSpecs);
       shuffleRow(bottomRowSpecs);
+      allRows = [topRowSpecs, bottomRowSpecs];
+    }
 
-      const allRows = [topRowSpecs, bottomRowSpecs];
-      const spacingX = 185;
-      const startY = 148;
-      const spacingY = 104;
+    const spacingX = 185;
+    const startY = 148;
+    let idCounter = 0;
 
-      let idCounter = 0;
-      for (let r = 0; r < allRows.length; r++) {
-        const rowStartX = r === 0 ? 150 : 220;
-        const rowSpecs = allRows[r];
-        for (let c = 0; c < rowSpecs.length; c++) {
-          const spec = rowSpecs[c];
-          const tx = rowStartX + c * spacingX;
-          const ty = startY + r * spacingY;
+    for (let r = 0; r < allRows.length; r++) {
+      const rowStartX = rowStartXs[r];
+      const rowSpecs = allRows[r];
+      for (let c = 0; c < rowSpecs.length; c++) {
+        const spec = rowSpecs[c];
+        const tx = rowStartX + c * spacingX;
+        const ty = startY + r * spacingY;
 
-          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          if (spec.type === 'bee') {
-            g.innerHTML = this._buildSleepyBeeSvg();
-          } else {
-            g.innerHTML = this._buildColoredBudCloudSvg(spec.colorObj);
-          }
-          g.setAttribute('transform', 'translate(' + tx + ', ' + ty + ')');
-          targetsLayer.appendChild(g);
-
-          this.targets.push({
-            id: idCounter++,
-            row: r,
-            type: spec.type,
-            colorObj: spec.colorObj,
-            isTarget: spec.isTarget,
-            watered: false,
-            x: tx,
-            y: ty,
-            radius: 44,
-            wobbleMs: 0,
-            el: g
-          });
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        if (spec.type === 'thirsty-cloud') {
+          g.innerHTML = this._buildThirstyCloudSvg();
+        } else if (spec.type === 'bee') {
+          g.innerHTML = this._buildSleepyBeeSvg();
+        } else {
+          g.innerHTML = this._buildColoredBudCloudSvg(spec.colorObj);
         }
+        g.setAttribute('transform', 'translate(' + tx + ', ' + ty + ')');
+        this.targetsLayerEl.appendChild(g);
+
+        this.targets.push({
+          id: idCounter++,
+          row: r,
+          type: spec.type === 'thirsty-cloud' ? 'cloud' : spec.type,
+          colorObj: spec.colorObj,
+          isTarget: spec.isTarget,
+          watered: false,
+          x: tx,
+          y: ty,
+          radius: 44,
+          wobbleMs: 0,
+          el: g
+        });
       }
     }
 
-    const cartGroup = this.container.querySelector('#ssd-cart-group');
-    if (cartGroup) {
-      cartGroup.innerHTML = this._buildSprinklerCartSvg(this.cartWidth, this.cartHeight);
+    const palette = this._getActiveSprinklerPalette();
+    const cartKey = this.level + ':' + palette.id;
+    if (cartKey !== this._renderedCartKey) {
+      this._renderedCartKey = cartKey;
+      if (this.cartGroupEl) {
+        this.cartGroupEl.innerHTML = this._buildSprinklerCartSvg(this.cartWidth, this.cartHeight);
+      }
+      this._dropletTemplate = this._buildDropletTemplate(palette);
     }
 
     this._updateHud();
+    if (this.level === 2) {
+      this._triggerMedallionPulse();
+    }
 
     if (announce) {
-      const promptMsg =
-        this.level === 1
-          ? 'Slide the sprinkler cart to water all the thirsty clouds!'
-          : 'Stage Two! Use the ' +
-            this.targetColorObj.label +
-            ' sprinkler to water the ' +
-            this.targetColorObj.label +
-            ' flower clouds!';
+      const promptMsg = this._getStagePromptText();
       this._schedule(() => this.speech.speak(promptMsg), 180);
     }
   }
@@ -313,30 +378,85 @@ export default class SprinklerSproutDefenseGame {
   }
 
   _buildColoredBudCloudSvg(colorObj) {
+    let crownSvg = '';
+    let bellySvg = '';
+
+    if (colorObj.id === 'yellow') {
+      crownSvg =
+        '<polygon points="0,-52 4.4,-41.1 16.2,-40.3 7.1,-32.7 10.0,-21.2 0,-27.5 -10.0,-21.2 -7.1,-32.7 -16.2,-40.3 -4.4,-41.1" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<circle cx="0" cy="-35" r="3.5" fill="#0f172a"/>';
+      bellySvg =
+        '<polygon points="0,-14.2 5.3,-1.9 18.2,-1.3 8.3,7 11.2,19.8 0,12.9 -11.2,19.8 -8.3,7 -18.2,-1.3 -5.3,-1.9" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>';
+    } else if (colorObj.id === 'orange') {
+      crownSvg =
+        '<rect x="-15" y="-48" width="30" height="28" rx="6" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5"/>' +
+        '<path d="M-5 -47 Q-9 -34 -5 -21 M5 -47 Q9 -34 5 -21" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>';
+      bellySvg =
+        '<rect x="-15" y="-11" width="30" height="30" rx="5.5" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>';
+    } else {
+      crownSvg =
+        '<polygon points="0,-50 13.9,-42 13.9,-26 0,-18 -13.9,-26 -13.9,-42" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<polygon points="0,-43 7.8,-38.5 7.8,-29.5 0,-25 -7.8,-29.5 -7.8,-38.5" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55"/>';
+      bellySvg =
+        '<polygon points="0,-12.5 14.9,-4.3 14.9,12.3 0,20.5 -14.9,12.3 -14.9,-4.3" fill="' +
+        colorObj.hex +
+        '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>';
+    }
+
     return (
-      '<circle cx="-12" cy="-28" r="11" fill="' +
-      colorObj.hex +
-      '" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<circle cx="12" cy="-28" r="11" fill="' +
-      colorObj.hex +
-      '" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<circle cx="0" cy="-34" r="13" fill="' +
-      colorObj.hex +
-      '" stroke="#0f172a" stroke-width="3.5"/>' +
-      '<g transform="translate(0, -33)">' +
-      ZTK_DUAL_CUES.renderEmblem(colorObj.id, colorObj.textOnFill, 0.72) +
-      '</g>' +
-      '<circle cx="-22" cy="4" r="20" fill="' +
-      colorObj.lightHex +
-      '" stroke="#0f172a" stroke-width="4"/>' +
-      '<circle cx="22" cy="4" r="20" fill="' +
-      colorObj.lightHex +
-      '" stroke="#0f172a" stroke-width="4"/>' +
+      '<circle cx="-22" cy="4" r="20" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>' +
+      '<circle cx="22" cy="4" r="20" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>' +
       '<circle cx="0" cy="-8" r="23" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>' +
-      '<circle cx="-9" cy="0" r="3.5" fill="#0f172a"/>' +
-      '<circle cx="9" cy="0" r="3.5" fill="#0f172a"/>' +
-      '<path d="M-6 9 Q0 14 6 9" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>'
+      '<circle cx="-22" cy="4" r="18" fill="#ffffff"/>' +
+      '<circle cx="22" cy="4" r="18" fill="#ffffff"/>' +
+      '<circle cx="0" cy="-8" r="21" fill="#ffffff"/>' +
+      '<rect x="-22" y="-6" width="44" height="28" rx="10" fill="#ffffff"/>' +
+      '<line x1="-22" y1="24" x2="22" y2="24" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' +
+      crownSvg +
+      bellySvg
     );
+  }
+
+  _buildTargetMedallionSvg(colorObj) {
+    return (
+      '<svg viewBox="-46 -54 92 84" width="100%" height="100%" aria-hidden="true">' +
+      this._buildColoredBudCloudSvg(colorObj) +
+      '</svg>'
+    );
+  }
+
+  /**
+   * Triggers the 1.1s mute-first attention pulse on the Stage 2 target medallion using double-rAF
+   * so consecutive taps or wave transitions restart the CSS keyframe animation without forced reflow.
+   */
+  _triggerMedallionPulse() {
+    if (!this.medallionEl || this.level !== 2) return;
+    const medallionEl = this.medallionEl;
+
+    this._cancelMedallionPulse();
+    medallionEl.classList.remove('is-pulsing');
+
+    this.medallionPulseRafId = requestAnimationFrame(() => {
+      this.medallionPulseRafId = requestAnimationFrame(() => {
+        this.medallionPulseRafId = null;
+        if (!this.medallionEl || this.level !== 2) return;
+        medallionEl.classList.add('is-pulsing');
+        this.medallionPulseTimerId = this._schedule(() => {
+          this.medallionPulseTimerId = null;
+          medallionEl.classList.remove('is-pulsing');
+        }, 1150);
+      });
+    });
   }
 
   _buildBloomedSunflowerSvg(petalColorHex) {
@@ -380,11 +500,30 @@ export default class SprinklerSproutDefenseGame {
   _buildSprinklerCartSvg(w, h) {
     const cx = Math.round(w / 2);
     const palette = this._getActiveSprinklerPalette();
+    const tankDetailSvg =
+      this.level === 1
+        ? '<rect x="14" y="10" width="' +
+          (w - 28) +
+          '" height="14" rx="7" fill="' +
+          palette.tint +
+          '"/>' +
+          '<g transform="translate(' +
+          cx +
+          ', 26)">' +
+          ZTK_DUAL_CUES.renderEmblem(palette.id, palette.textOnFill, 0.95) +
+          '</g>'
+        : '<g transform="translate(' +
+          cx +
+          ', ' +
+          Math.round((h - 14) / 2) +
+          ')">' +
+          ZTK_DUAL_CUES.renderEmblem(palette.id, palette.textOnFill, 1.45) +
+          '</g>';
     return (
       '<rect x="' +
       (cx - 12) +
       '" y="-16" width="24" height="20" rx="5" fill="' +
-      palette.dropletHex +
+      palette.hex +
       '" stroke="#0f172a" stroke-width="4"/>' +
       '<polygon points="' +
       (cx - 18) +
@@ -395,7 +534,7 @@ export default class SprinklerSproutDefenseGame {
       ',-4 ' +
       (cx - 12) +
       ',-4" fill="' +
-      palette.lightHex +
+      palette.tint +
       '" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>' +
       '<rect x="0" y="0" width="' +
       w +
@@ -404,16 +543,7 @@ export default class SprinklerSproutDefenseGame {
       '" rx="18" fill="' +
       palette.hex +
       '" stroke="#0f172a" stroke-width="4.5"/>' +
-      '<rect x="14" y="10" width="' +
-      (w - 28) +
-      '" height="14" rx="7" fill="' +
-      palette.lightHex +
-      '"/>' +
-      '<g transform="translate(' +
-      cx +
-      ', 26)">' +
-      ZTK_DUAL_CUES.renderEmblem(palette.id, palette.textOnFill, 0.95) +
-      '</g>' +
+      tankDetailSvg +
       '<rect x="8" y="' +
       (h - 18) +
       '" width="' +
@@ -439,10 +569,9 @@ export default class SprinklerSproutDefenseGame {
   }
 
   renderStage() {
-    const levelBtnLabel =
-      this.level === 1
-        ? '\u2605 Stage 1: Water All Clouds'
-        : '\u2605\u2605 Stage 2: Color Match';
+    const levelBtnLabel = this._getLevelButtonLabel();
+    const initialCartTransform =
+      'translate(' + Math.round(this.cartX) + ', ' + Math.round(this.cartY) + ')';
 
     this.container.innerHTML =
       '<style>' +
@@ -473,6 +602,37 @@ export default class SprinklerSproutDefenseGame {
       '  display: flex; align-items: center; gap: 8px; transition: transform 0.15s ease;' +
       '}' +
       '.ssd-score-pill.pop { transform: scale(1.18); background: #fef08a; color: #92400e; }' +
+      /* Omit -btn suffix on .ssd-target-medallion so index.html [class$="-btn"] pill padding never distorts the circle */
+      '.ssd-target-medallion {' +
+      '  display: none; width: 76px; height: 76px; padding: 4px; border-radius: 50%;' +
+      '  background: #f0f9ff; border: 4px solid #0f172a; box-shadow: 0 5px 0 #0f172a;' +
+      '  align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer;' +
+      '  position: relative;' +
+      '}' +
+      '.ssd-target-medallion.is-visible { display: inline-flex; }' +
+      '.ssd-target-medallion:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }' +
+      '.ssd-target-medallion.is-pulsing { animation: ssd-medallion-pulse 1.1s cubic-bezier(0.22, 1, 0.36, 1); }' +
+      '@keyframes ssd-medallion-pulse {' +
+      '  0% { transform: scale(1); box-shadow: 0 5px 0 #0f172a, 0 0 0 0 rgba(15, 23, 42, 0.55); }' +
+      '  30% { transform: scale(1.28); box-shadow: 0 6px 0 #0f172a, 0 0 0 18px rgba(15, 23, 42, 0); }' +
+      '  58% { transform: scale(0.96); box-shadow: 0 4px 0 #0f172a, 0 0 0 0 rgba(15, 23, 42, 0.35); }' +
+      '  80% { transform: scale(1.12); box-shadow: 0 5px 0 #0f172a, 0 0 0 10px rgba(15, 23, 42, 0); }' +
+      '  100% { transform: scale(1); box-shadow: 0 5px 0 #0f172a, 0 0 0 0 rgba(15, 23, 42, 0); }' +
+      '}' +
+      /* Override index.html compact-landscape HUD rules so all 4 items stay inside 68px Parent Gate margins */
+      '@media (max-height: 520px) {' +
+      '  #ssd-stage .ssd-top-bar { gap: 6px !important; }' +
+      '  #ssd-stage .ssd-top-bar .ssd-btn,' +
+      '  #ssd-stage .ssd-top-bar .ssd-score-pill {' +
+      '    padding: 4px 10px !important;' +
+      '    font-size: clamp(0.7rem, 1.65vw, 0.84rem) !important;' +
+      '  }' +
+      '  .ssd-target-medallion {' +
+      '    width: 44px; height: 44px; border-width: 3px; box-shadow: 0 3px 0 #0f172a; padding: 2px;' +
+      '  }' +
+      '  .ssd-swatch { width: 20px !important; height: 20px !important; }' +
+      '  .ssd-swatch svg { width: 14px; height: 14px; }' +
+      '}' +
       '.ssd-world-svg {' +
       '  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10;' +
       '}' +
@@ -487,6 +647,7 @@ export default class SprinklerSproutDefenseGame {
       levelBtnLabel +
       '    </button>' +
       '    <div class="ssd-score-pill" id="ssd-score-pill">Bloomed: 0 / 8</div>' +
+      '    <button type="button" class="ssd-target-medallion" id="ssd-target-medallion" aria-label="Active target cloud"></button>' +
       '  </div>' +
       '  <svg class="ssd-world-svg" id="ssd-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">' +
       '    <defs>' +
@@ -498,54 +659,97 @@ export default class SprinklerSproutDefenseGame {
       /* Wide bleed sky & pasture (-500..1500) prevent side bars while keeping clouds & wheels 1:1 round */
       '    <rect x="-500" y="-300" width="2000" height="795" fill="url(#ssd-sky)" />' +
       '    <g id="ssd-wave-rainbow" opacity="0" style="transition: opacity 0.45s ease;">' +
-      '      <path d="M140 495 A360 320 0 0 1 860 495" fill="none" stroke="#ef4444" stroke-width="18" opacity="0.45"/>' +
-      '      <path d="M158 495 A342 302 0 0 1 842 495" fill="none" stroke="#facc15" stroke-width="18" opacity="0.45"/>' +
-      '      <path d="M176 495 A324 284 0 0 1 824 495" fill="none" stroke="#22c55e" stroke-width="18" opacity="0.45"/>' +
-      '      <path d="M194 495 A306 266 0 0 1 806 495" fill="none" stroke="#3b82f6" stroke-width="18" opacity="0.45"/>' +
+      '      <path d="M140 495 A360 320 0 0 1 860 495" fill="none" stroke="' + ZTK_PALETTE.BARN_RED + '" stroke-width="18" opacity="0.45"/>' +
+      '      <path d="M158 495 A342 302 0 0 1 842 495" fill="none" stroke="' + ZTK_PALETTE.SUN_YELLOW + '" stroke-width="18" opacity="0.45"/>' +
+      '      <path d="M176 495 A324 284 0 0 1 824 495" fill="none" stroke="' + ZTK_PALETTE.TRACTOR_GREEN + '" stroke-width="18" opacity="0.45"/>' +
+      '      <path d="M194 495 A306 266 0 0 1 806 495" fill="none" stroke="' + ZTK_PALETTE.SKY_BLUE + '" stroke-width="18" opacity="0.45"/>' +
       '    </g>' +
       '    <rect x="-500" y="495" width="2000" height="350" fill="#22c55e" stroke="#0f172a" stroke-width="5"/>' +
       '    <line x1="-460" y1="518" x2="1460" y2="518" stroke="' + ZTK_PALETTE.GREEN_UI + '" stroke-width="6" stroke-linecap="round"/>' +
       '    <g id="ssd-droplets-layer"></g>' +
       '    <g id="ssd-targets-layer"></g>' +
       '    <g id="ssd-particles-layer"></g>' +
-      '    <g id="ssd-cart-group" transform="translate(' +
-      this.cartX +
-      ', ' +
-      this.cartY +
-      ')" style="cursor: grab;">' +
-      this._buildSprinklerCartSvg(this.cartWidth, this.cartHeight) +
-      '    </g>' +
+      '    <g id="ssd-cart-group" transform="' +
+      initialCartTransform +
+      '" style="cursor: grab;"></g>' +
       '  </svg>' +
       '</div>';
+
+    this.stageEl = this.container.querySelector('#ssd-stage');
+    this.svgEl = this.container.querySelector('#ssd-svg');
+    this.repeatBtnEl = this.container.querySelector('#ssd-repeat-btn');
+    this.levelBtnEl = this.container.querySelector('#ssd-level-btn');
+    this.promptLabelEl = this.container.querySelector('#ssd-prompt-label');
+    this.scorePillEl = this.container.querySelector('#ssd-score-pill');
+    this.medallionEl = this.container.querySelector('#ssd-target-medallion');
+    this.rainbowEl = this.container.querySelector('#ssd-wave-rainbow');
+    this.dropletsLayerEl = this.container.querySelector('#ssd-droplets-layer');
+    this.targetsLayerEl = this.container.querySelector('#ssd-targets-layer');
+    this.particlesLayerEl = this.container.querySelector('#ssd-particles-layer');
+    this.cartGroupEl = this.container.querySelector('#ssd-cart-group');
+    this._hudTargetKey = null;
+    this._renderedCartKey = null;
+    this._lastCartTransform = initialCartTransform;
   }
 
   _updateHud(popAnim) {
-    const promptLabel = this.container.querySelector('#ssd-prompt-label');
-    const scorePill = this.container.querySelector('#ssd-score-pill');
+    const hudKey = this.level === 1 ? '1' : '2:' + this.targetColorObj.id;
+    if (hudKey !== this._hudTargetKey) {
+      this._hudTargetKey = hudKey;
 
-    if (promptLabel) {
-      if (this.level === 1) {
-        promptLabel.innerHTML = 'Water All the Clouds!';
-      } else {
-        promptLabel.innerHTML =
-          'Water <span class="ssd-swatch" style="background:' +
-          this.targetColorObj.hex +
-          '; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;">' +
-          '<svg viewBox="-12 -12 24 24" width="18" height="18">' +
-          ZTK_DUAL_CUES.renderEmblem(this.targetColorObj.id, this.targetColorObj.textOnFill, 0.85) +
-          '</svg></span> ' +
-          this.targetColorObj.label +
-          ' Clouds!';
+      if (this.promptLabelEl) {
+        if (this.level === 1) {
+          this.promptLabelEl.textContent = 'Water All the Clouds!';
+        } else {
+          this.promptLabelEl.innerHTML =
+            'Water <span class="ssd-swatch" style="background:' +
+            this.targetColorObj.hex +
+            '; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;">' +
+            '<svg viewBox="-12 -12 24 24" width="18" height="18">' +
+            ZTK_DUAL_CUES.renderEmblem(this.targetColorObj.id, this.targetColorObj.textOnFill, 0.85) +
+            '</svg></span> ' +
+            this.targetColorObj.label +
+            ' ' +
+            this.targetColorObj.shapeLabel +
+            ' Clouds!';
+        }
+      }
+
+      if (this.medallionEl) {
+        if (this.level === 2) {
+          this.medallionEl.classList.add('is-visible');
+          this.medallionEl.setAttribute(
+            'aria-label',
+            'Active target: ' +
+              this.targetColorObj.label +
+              ' ' +
+              this.targetColorObj.shapeLabel +
+              ' clouds'
+          );
+          this.medallionEl.innerHTML = this._buildTargetMedallionSvg(this.targetColorObj);
+        } else {
+          this.medallionEl.classList.remove('is-visible');
+          this.medallionEl.classList.remove('is-pulsing');
+          this.medallionEl.innerHTML = '';
+        }
       }
     }
 
-    if (scorePill) {
-      scorePill.textContent =
+    if (this.scorePillEl) {
+      this.scorePillEl.textContent =
         'Bloomed: ' + this.wateredCount + ' / ' + this.targetGoal;
-      scorePill.classList.remove('pop');
+      if (this.scorePopTimerId !== null) {
+        clearTimeout(this.scorePopTimerId);
+        this.timers.delete(this.scorePopTimerId);
+        this.scorePopTimerId = null;
+      }
+      this.scorePillEl.classList.remove('pop');
       if (popAnim) {
-        scorePill.classList.add('pop');
-        this._schedule(() => scorePill.classList.remove('pop'), 220);
+        this.scorePillEl.classList.add('pop');
+        this.scorePopTimerId = this._schedule(() => {
+          this.scorePopTimerId = null;
+          if (this.scorePillEl) this.scorePillEl.classList.remove('pop');
+        }, 220);
       }
     }
   }
@@ -566,51 +770,68 @@ export default class SprinklerSproutDefenseGame {
     return rect.width > 0 ? ((clientX - rect.left) / rect.width) * this.worldWidth : 500;
   }
 
-  _bindInputs() {
-    const repeatBtn = this.container.querySelector('#ssd-repeat-btn');
-    const levelBtn = this.container.querySelector('#ssd-level-btn');
-    const stageEl = this.container.querySelector('#ssd-stage');
-    const svgEl = this.container.querySelector('#ssd-svg');
+  _replayPrompt(withMedallionPulse) {
+    this.audio.playNote(523.25, 0.12);
+    this.speech.speak(this._getStagePromptText());
+    if (withMedallionPulse) {
+      this._triggerMedallionPulse();
+    }
+  }
 
-    if (repeatBtn) {
-      repeatBtn.addEventListener('pointerdown', (e) => {
+  _bindInputs() {
+    let activePointerId = null;
+    let topDeadzone = window.innerHeight <= 520 ? 54 : 96;
+
+    const onResize = () => {
+      topDeadzone = window.innerHeight <= 520 ? 54 : 96;
+    };
+    window.addEventListener('resize', onResize);
+    this.cleanups.push(() => {
+      window.removeEventListener('resize', onResize);
+    });
+
+    if (this.repeatBtnEl) {
+      this.repeatBtnEl.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        this.audio.playNote(523.25, 0.12);
-        this.speech.speak(
-          this.level === 1
-            ? 'Slide the sprinkler cart to water all the thirsty clouds!'
-            : 'Use the ' +
-                this.targetColorObj.label +
-                ' sprinkler to water the ' +
-                this.targetColorObj.label +
-                ' flower clouds!'
-        );
+        this._replayPrompt(false);
       });
     }
 
-    if (levelBtn) {
-      levelBtn.addEventListener('pointerdown', (e) => {
+    if (this.medallionEl) {
+      this.medallionEl.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
+        this._replayPrompt(true);
+      });
+    }
+
+    if (this.levelBtnEl) {
+      this.levelBtnEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        this._clearTimers();
+        if (this.speech) this.speech.cancel();
+        if (this.rainbowEl) this.rainbowEl.setAttribute('opacity', '0');
+        activePointerId = null;
+        this.isSpraying = false;
+        this.keysHeld.left = false;
+        this.keysHeld.right = false;
+        this.keysHeld.spray = false;
+        this.nozzlePulse = 0;
         this.level = this.level === 1 ? 2 : 1;
         this.waveNumber = 1;
+        this.levelBtnEl.textContent = this._getLevelButtonLabel();
         this.audio.playSuccessChord();
-        this.renderStage();
         this._startWave(true);
-        this._bindInputs();
       });
     }
 
-    let activePointerId = null;
-
     const moveCartToClientX = (clientX) => {
-      const worldX = this._clientXToWorldX(svgEl, clientX);
+      const worldX = this._clientXToWorldX(this.svgEl, clientX);
       const minX = 40;
       const maxX = this.worldWidth - 40 - this.cartWidth;
       this.cartX = Math.max(minX, Math.min(maxX, worldX - this.cartWidth / 2));
     };
 
     const onPointerDown = (e) => {
-      const topDeadzone = window.innerHeight <= 520 ? 54 : 96;
       if (e.clientY < topDeadzone) return;
       if (activePointerId !== null) return;
       activePointerId = e.pointerId;
@@ -621,7 +842,6 @@ export default class SprinklerSproutDefenseGame {
     };
 
     const onPointerMove = (e) => {
-      const topDeadzone = window.innerHeight <= 520 ? 54 : 96;
       if (e.pointerId === activePointerId) {
         moveCartToClientX(e.clientX);
       } else if (e.pointerType === 'mouse' && e.clientY >= topDeadzone) {
@@ -639,7 +859,8 @@ export default class SprinklerSproutDefenseGame {
       }
     };
 
-    if (stageEl) {
+    if (this.stageEl) {
+      const stageEl = this.stageEl;
       stageEl.addEventListener('pointerdown', onPointerDown);
       stageEl.addEventListener('pointermove', onPointerMove);
       stageEl.addEventListener('pointerup', onPointerUp);
@@ -681,30 +902,21 @@ export default class SprinklerSproutDefenseGame {
   }
 
   _fireWaterDroplet() {
-    if (this.waveCelebrating) return;
-    const dropletsLayer = this.container.querySelector('#ssd-droplets-layer');
-    if (!dropletsLayer) return;
+    if (this.waveCelebrating || !this.dropletsLayerEl || !this._dropletTemplate) return;
 
     const nozzleX = this.cartX + this.cartWidth / 2;
     const nozzleY = this.cartY - 18;
-    const palette = this._getActiveSprinklerPalette();
+    const dropletRadius = this.level === 2 ? 16 : 14;
 
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.innerHTML =
-      '<path d="M0 16 C-10 2, -12 -10, 0 -16 C12 -10, 10 2, 0 16 Z" fill="' +
-      palette.dropletHex +
-      '" stroke="#0f172a" stroke-width="3"/>' +
-      '<circle cx="-3" cy="-6" r="3.5" fill="' +
-      palette.dropletHighlightHex +
-      '"/>';
+    const g = this._dropletTemplate.cloneNode(true);
     g.setAttribute('transform', 'translate(' + Math.round(nozzleX) + ', ' + Math.round(nozzleY) + ')');
-    dropletsLayer.appendChild(g);
+    this.dropletsLayerEl.appendChild(g);
 
     this.droplets.push({
       x: nozzleX,
       y: nozzleY,
       vy: -470,
-      radius: 14,
+      radius: dropletRadius,
       el: g
     });
 
@@ -713,9 +925,9 @@ export default class SprinklerSproutDefenseGame {
   }
 
   _spawnSplashParticles(cx, cy, colorHex, count) {
-    const pLayer = this.container.querySelector('#ssd-particles-layer');
-    if (!pLayer) return;
+    if (!this.particlesLayerEl) return;
 
+    const burstGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     for (let i = 0; i < count; i++) {
       const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       const angle = (Math.PI * 2 * i) / count;
@@ -727,12 +939,13 @@ export default class SprinklerSproutDefenseGame {
       circle.setAttribute('fill', colorHex);
       circle.setAttribute('stroke', '#0f172a');
       circle.setAttribute('stroke-width', '2.5');
-      pLayer.appendChild(circle);
-
-      this._schedule(() => {
-        if (circle.parentNode) circle.parentNode.removeChild(circle);
-      }, 320);
+      burstGroup.appendChild(circle);
     }
+    this.particlesLayerEl.appendChild(burstGroup);
+
+    this._schedule(() => {
+      if (burstGroup.parentNode) burstGroup.parentNode.removeChild(burstGroup);
+    }, 320);
   }
 
   _handleDropletHitTarget(target) {
@@ -749,7 +962,7 @@ export default class SprinklerSproutDefenseGame {
 
       const noteHz = PENTATONIC_SCALE[this.wateredCount % PENTATONIC_SCALE.length];
       this.audio.playNote(noteHz, 0.22);
-      this._spawnSplashParticles(target.x, target.y, palette.dropletHex, 6);
+      this._spawnSplashParticles(target.x, target.y, palette.hex, 6);
 
       const word = NUMBER_WORDS[this.wateredCount] || String(this.wateredCount);
       this.speech.speak(word);
@@ -767,9 +980,8 @@ export default class SprinklerSproutDefenseGame {
 
   _completeWave() {
     this.waveCelebrating = true;
-    const rainbowEl = this.container.querySelector('#ssd-wave-rainbow');
-    if (rainbowEl) {
-      rainbowEl.setAttribute('opacity', '1');
+    if (this.rainbowEl) {
+      this.rainbowEl.setAttribute('opacity', '1');
     }
 
     this._schedule(() => {
@@ -778,8 +990,8 @@ export default class SprinklerSproutDefenseGame {
     }, 350);
 
     this._schedule(() => {
-      if (rainbowEl) {
-        rainbowEl.setAttribute('opacity', '0');
+      if (this.rainbowEl) {
+        this.rainbowEl.setAttribute('opacity', '0');
       }
       this.waveNumber += 1;
       this._startWave(true);
@@ -813,7 +1025,8 @@ export default class SprinklerSproutDefenseGame {
       }
     }
 
-    const rowHitWall = [false, false];
+    let row0HitWall = false;
+    let row1HitWall = false;
     for (let i = 0; i < this.targets.length; i++) {
       const t = this.targets[i];
       const r = t.row || 0;
@@ -821,18 +1034,13 @@ export default class SprinklerSproutDefenseGame {
       if (t.wobbleMs > 0) {
         t.wobbleMs = Math.max(0, t.wobbleMs - dt * 1000);
       }
-      if (t.x < 90 && this.rowDirs[r] < 0) rowHitWall[r] = true;
-      if (t.x > 910 && this.rowDirs[r] > 0) rowHitWall[r] = true;
-    }
-
-    for (let r = 0; r < 2; r++) {
-      if (rowHitWall[r]) {
-        this.rowDirs[r] *= -1;
+      if ((t.x < 90 && this.rowDirs[r] < 0) || (t.x > 910 && this.rowDirs[r] > 0)) {
+        if (r === 0) {
+          row0HitWall = true;
+        } else {
+          row1HitWall = true;
+        }
       }
-    }
-
-    for (let i = 0; i < this.targets.length; i++) {
-      const t = this.targets[i];
       if (t.el) {
         const wobbleDeg = t.wobbleMs > 0 ? Math.sin(t.wobbleMs * 0.05) * 14 : 0;
         t.el.setAttribute(
@@ -847,6 +1055,9 @@ export default class SprinklerSproutDefenseGame {
         );
       }
     }
+
+    if (row0HitWall) this.rowDirs[0] *= -1;
+    if (row1HitWall) this.rowDirs[1] *= -1;
 
     for (let i = this.droplets.length - 1; i >= 0; i--) {
       const d = this.droplets[i];
@@ -864,8 +1075,10 @@ export default class SprinklerSproutDefenseGame {
         const t = this.targets[j];
         if (t.watered) continue;
 
-        const dist = Math.hypot(d.x - t.x, d.y - t.y);
-        if (dist <= d.radius + t.radius) {
+        const dx = d.x - t.x;
+        const dy = d.y - t.y;
+        const rSum = d.radius + t.radius;
+        if (dx * dx + dy * dy <= rSum * rSum) {
           this._handleDropletHitTarget(t);
           consumed = true;
           break;
@@ -880,18 +1093,22 @@ export default class SprinklerSproutDefenseGame {
       }
     }
 
-    const cartGroup = this.container.querySelector('#ssd-cart-group');
-    if (cartGroup) {
+    if (this.cartGroupEl) {
       const recoilY = Math.round(this.nozzlePulse * 4);
-      cartGroup.setAttribute(
-        'transform',
-        'translate(' + Math.round(this.cartX) + ', ' + Math.round(this.cartY + recoilY) + ')'
-      );
+      const nextTransform =
+        'translate(' + Math.round(this.cartX) + ', ' + Math.round(this.cartY + recoilY) + ')';
+      if (nextTransform !== this._lastCartTransform) {
+        this._lastCartTransform = nextTransform;
+        this.cartGroupEl.setAttribute('transform', nextTransform);
+      }
     }
 
-    this.rafId = requestAnimationFrame((t) => this._loop(t));
+    this.rafId = requestAnimationFrame(this._boundLoop);
   }
 
+  /**
+   * Unmounts the stage, cancels animation frames and timers, and releases DOM references.
+   */
   unmount() {
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
@@ -899,9 +1116,21 @@ export default class SprinklerSproutDefenseGame {
     }
     this.cleanups.forEach((fn) => fn());
     this.cleanups = [];
-    this.timers.forEach((id) => clearTimeout(id));
-    this.timers = [];
+    this._clearTimers();
     if (this.speech) this.speech.cancel();
     if (this.container) this.container.innerHTML = '';
+    this.stageEl = null;
+    this.svgEl = null;
+    this.repeatBtnEl = null;
+    this.levelBtnEl = null;
+    this.promptLabelEl = null;
+    this.scorePillEl = null;
+    this.medallionEl = null;
+    this.rainbowEl = null;
+    this.dropletsLayerEl = null;
+    this.targetsLayerEl = null;
+    this.particlesLayerEl = null;
+    this.cartGroupEl = null;
+    this._dropletTemplate = null;
   }
 }

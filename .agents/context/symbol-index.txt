@@ -106,8 +106,10 @@
 - `const onPointerUp = (e) =>` -> No docstring summary
 
 ## src/games/sprinkler-sprout-defense.js
+- `function toStageColor(id)` -> Maps a ZTK_CORE_COLORS entry ID into a Stage 1/2 sprinkler target descriptor.
+- `function shuffleRow(arr)` -> Shuffles a single sky target row in place using Fisher-Yates so cloud/bee order varies per wave.
 - `export default class SprinklerSproutDefenseGame` -> Sprinkler sprout-watering mini-game with ZTK_PALETTE tokens and Stage 2 ZTK_DUAL_CUES emblems.
-- `const shuffleRow = (arr) =>` -> No docstring summary
+- `const onResize = () =>` -> No docstring summary
 - `const moveCartToClientX = (clientX) =>` -> No docstring summary
 - `const onPointerDown = (e) =>` -> No docstring summary
 - `const onPointerMove = (e) =>` -> No docstring summary
@@ -141,4 +143,5 @@
 - `const tickHold = () =>` -> Advances the parent-button hold ring each frame until PARENT_BTN_HOLD_MS (1000ms) elapses.
 
 ## sw.js
-- `async function cacheNetworkResponse(request, networkResponse)` -> Validates that a network HTTP 200 response contains a non-empty payload before storing it in CacheStorage.
+- `async function putIfNonEmpty(cache, key, response)` -> Validates and stores a non-empty HTTP 200 response in CacheStorage.
+- `function cacheNetworkResponse(request, networkResponse, event)` -> Clones and caches a valid HTTP 200 network response asynchronously while extending SW lifetime.
