@@ -1,6 +1,6 @@
 # ADR-006: Math-Gated Parent Controls, Master Audio Mute, Global Difficulty Ordering, and Registry Metadata Schema
 
-* **Status:** Proposed
+* **Status:** Implemented
 * **Date:** 2026-11-28
 * **Author:** Elijah N. Dean, BSME (`endean-eng` / Dean Innovative Design LLC)
 * **Target Specification:** `zero-telemetry-kids` v1.x PWA Shell & Registry (`index.html`, `src/app.js`, `src/parent-controls.js`, `src/registry.js`, `sw.js`)

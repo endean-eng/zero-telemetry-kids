@@ -1,6 +1,6 @@
 # ADR-001: Passive Execution Posture and Transactional Service Worker Cache Updates
 
-* **Status:** Proposed
+* **Status:** Implemented
 * **Date:** 2026-11-14
 * **Author:** Elijah N. Dean, BSME (`endean-eng` / Dean Innovative Design LLC)
 * **Target Specification:** `zero-telemetry-kids` v1.0 PWA Engine (`sw.js`, `src/app.js`, `TOKENME.txt` Integration)

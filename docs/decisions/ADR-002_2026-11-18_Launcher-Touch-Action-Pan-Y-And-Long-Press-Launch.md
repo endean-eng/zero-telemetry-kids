@@ -1,6 +1,6 @@
 # ADR-002: Launcher Touch-Action Pan-Y Unblocking and 450ms Radial Long-Press Game Activation
 
-* **Status:** Proposed
+* **Status:** Implemented
 * **Date:** 2026-11-18
 * **Author:** Elijah N. Dean, BSME (`endean-eng` / Dean Innovative Design LLC)
 * **Target Specification:** `zero-telemetry-kids` PWA Shell (`index.html`, `src/app.js`, `sw.js`)

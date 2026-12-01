@@ -1,6 +1,6 @@
 # ADR-007: Launcher Hold-to-Launch Ergonomics (26px Drift / 350ms Dwell) and Non-Blocking Hold-Guidance Toast
 
-* **Status:** Proposed
+* **Status:** Implemented
 * **Date:** 2026-11-29
 * **Author:** Elijah N. Dean, BSME (`endean-eng` / Dean Innovative Design LLC)
 * **Target Specification:** `zero-telemetry-kids` v1.x PWA Shell (`index.html`, `src/app.js`, `src/parent-controls.js`, `sw.js`)
